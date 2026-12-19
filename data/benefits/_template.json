@@ -1,0 +1,16 @@
+{
+  "card_key": "example-card",
+  "name": "Example Card (template: the leading underscore makes the app ignore this file)",
+  "issuer": "Example Bank",
+  "match_names": ["example card"],
+  "annual_fee": 95,
+  "last_verified": "2026-01-01",
+  "source": "https://example.com/card-benefits",
+  "benefits": [
+    { "id": "dining-credit", "name": "Monthly dining credit", "type": "credit", "amount": 10, "reset": "monthly", "merchant_patterns": ["grubhub", "seamless"], "requires_enrollment": true },
+    { "id": "travel-credit", "name": "Annual travel credit", "type": "credit", "amount": 300, "reset": "anniversary", "categories": ["TRAVEL"], "notes": "reset: monthly | quarterly | semiannual | calendar_year | anniversary | once" },
+    { "id": "lounge", "name": "Lounge access", "type": "perk", "amount": 0, "reset": "calendar_year", "notes": "Perks are marked used by hand." },
+    { "id": "dining-earn", "name": "3x on dining", "type": "earning", "multiplier": 3, "categories": ["FOOD_AND_DRINK"] },
+    { "id": "welcome", "name": "Welcome bonus", "type": "welcome_bonus", "spend_required": 4000, "spend_window_days": 90, "bonus_value": 750 }
+  ]
+}

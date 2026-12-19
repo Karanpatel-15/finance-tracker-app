@@ -1,0 +1,53 @@
+{
+  "card_key": "chase-freedom-unlimited",
+  "name": "Chase Freedom Unlimited",
+  "issuer": "Chase",
+  "match_names": [
+    "freedom unlimited"
+  ],
+  "annual_fee": 0,
+  "source": "https://creditcards.chase.com/cash-back-credit-cards/freedom/unlimited",
+  "notes": "Checked against Chase's official page on 2026-12-18: no annual fee; 5% on Chase Travel, 3% on dining and drugstores, 1.5% on everything else.",
+  "benefits": [
+    {
+      "id": "earn-dining",
+      "name": "3% on dining",
+      "type": "earning",
+      "multiplier": 3,
+      "reward_unit": "cashback",
+      "categories": [
+        "FOOD_AND_DRINK_RESTAURANT",
+        "FOOD_AND_DRINK_FAST_FOOD",
+        "FOOD_AND_DRINK_COFFEE"
+      ]
+    },
+    {
+      "id": "earn-drug",
+      "name": "3% on drugstores",
+      "type": "earning",
+      "multiplier": 3,
+      "reward_unit": "cashback",
+      "categories": [
+        "MEDICAL_PHARMACIES_AND_SUPPLEMENTS"
+      ]
+    },
+    {
+      "id": "earn-chase-travel",
+      "name": "5% on travel through Chase Travel",
+      "type": "earning",
+      "multiplier": 5,
+      "reward_unit": "cashback",
+      "merchant_patterns": [
+        "chase travel"
+      ]
+    },
+    {
+      "id": "earn-base",
+      "name": "1.5% on everything else",
+      "type": "earning",
+      "multiplier": 1.5,
+      "reward_unit": "cashback"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

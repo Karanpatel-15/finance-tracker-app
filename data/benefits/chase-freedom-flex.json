@@ -1,0 +1,62 @@
+{
+  "card_key": "chase-freedom-flex",
+  "name": "Chase Freedom Flex",
+  "issuer": "Chase",
+  "match_names": [
+    "freedom flex"
+  ],
+  "annual_fee": 0,
+  "source": "https://www.chase.com/personal/credit-cards/freedom/flex",
+  "notes": "Checked against Chase's official page on 2026-12-18. Rotating 5% is on up to $1,500 of combined purchases per quarter and must be activated each quarter. Per the page, Jan-Mar 2027 is grocery stores (excluding Walmart and Target) and top streaming services (activate from 2026-12-15); Apr-Jun 2027 is gas stations, public transit, EV charging and live entertainment (activate from 2027-03-15). The page's own quarter labels looked out of date, so confirm in your Chase app.",
+  "benefits": [
+    {
+      "id": "activate",
+      "name": "Activate the 5% quarterly categories",
+      "type": "perk",
+      "amount": 0,
+      "reset": "quarterly",
+      "requires_enrollment": true,
+      "notes": "Activate this quarter's 5% categories (up to $1,500). Mark as done once activated."
+    },
+    {
+      "id": "earn-dining",
+      "name": "3% on dining",
+      "type": "earning",
+      "multiplier": 3,
+      "reward_unit": "cashback",
+      "categories": [
+        "FOOD_AND_DRINK_RESTAURANT",
+        "FOOD_AND_DRINK_FAST_FOOD",
+        "FOOD_AND_DRINK_COFFEE"
+      ]
+    },
+    {
+      "id": "earn-drug",
+      "name": "3% on drugstores",
+      "type": "earning",
+      "multiplier": 3,
+      "reward_unit": "cashback",
+      "categories": [
+        "MEDICAL_PHARMACIES_AND_SUPPLEMENTS"
+      ]
+    },
+    {
+      "id": "earn-chase-travel",
+      "name": "5% on travel through Chase Travel",
+      "type": "earning",
+      "multiplier": 5,
+      "reward_unit": "cashback",
+      "merchant_patterns": [
+        "chase travel"
+      ]
+    },
+    {
+      "id": "earn-base",
+      "name": "1% on everything else",
+      "type": "earning",
+      "multiplier": 1,
+      "reward_unit": "cashback"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

@@ -1,0 +1,22 @@
+{
+  "card_key": "chase-ink-business-unlimited",
+  "name": "Chase Ink Business Unlimited",
+  "issuer": "Chase",
+  "match_names": [
+    "ink business unlimited",
+    "business unlimited"
+  ],
+  "annual_fee": 0,
+  "source": "https://creditcards.chase.com/business-credit-cards/ink/unlimited",
+  "notes": "Checked against Chase's official page on 2026-12-18: $0 annual fee and unlimited 1.5% cash back on every purchase.",
+  "benefits": [
+    {
+      "id": "earn-base",
+      "name": "1.5% on everything",
+      "type": "earning",
+      "multiplier": 1.5,
+      "reward_unit": "cashback"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

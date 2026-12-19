@@ -1,0 +1,47 @@
+{
+  "card_key": "chase-ink-business-cash",
+  "name": "Chase Ink Business Cash",
+  "issuer": "Chase",
+  "match_names": [
+    "ink business cash",
+    "business cash"
+  ],
+  "annual_fee": 0,
+  "source": "https://creditcards.chase.com/business-credit-cards/ink/cash",
+  "notes": "Checked against Chase's official page on 2026-12-18: $0 annual fee. 5% applies to the first $25,000 a year of combined purchases at office supply stores and on internet, cable and phone services. 2% applies to a separate first $25,000 a year at gas stations and restaurants. Both caps reset each account anniversary year. 1% on everything else, with no limit. Caps are not enforced in the estimate.",
+  "benefits": [
+    {
+      "id": "earn-5",
+      "name": "5% on office supplies, internet, cable and phone",
+      "type": "earning",
+      "multiplier": 5,
+      "reward_unit": "cashback",
+      "categories": [
+        "GENERAL_MERCHANDISE_OFFICE_SUPPLIES",
+        "RENT_AND_UTILITIES_INTERNET_AND_CABLE",
+        "RENT_AND_UTILITIES_TELEPHONE"
+      ]
+    },
+    {
+      "id": "earn-2",
+      "name": "2% on gas stations and restaurants",
+      "type": "earning",
+      "multiplier": 2,
+      "reward_unit": "cashback",
+      "categories": [
+        "TRANSPORTATION_GAS",
+        "FOOD_AND_DRINK_RESTAURANT",
+        "FOOD_AND_DRINK_FAST_FOOD",
+        "FOOD_AND_DRINK_COFFEE"
+      ]
+    },
+    {
+      "id": "earn-base",
+      "name": "1% on everything else",
+      "type": "earning",
+      "multiplier": 1,
+      "reward_unit": "cashback"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

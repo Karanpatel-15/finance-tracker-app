@@ -1,0 +1,55 @@
+{
+  "card_key": "united-gateway",
+  "name": "United Gateway Card",
+  "issuer": "Chase",
+  "match_names": [
+    "united gateway"
+  ],
+  "annual_fee": 0,
+  "source": "https://creditcards.chase.com/travel-credit-cards/united/united-gateway",
+  "notes": "Checked against Chase's official page on 2026-12-18. $0 annual fee, no foreign transaction fees. 25% back as a statement credit on in-flight food, drinks and Wi-Fi on United flights. At $10,000 of calendar-year spend: 8x on United flights, 10% fewer miles on award flights, and 2 free first checked bags. Those thresholds are not tracked.",
+  "benefits": [
+    {
+      "id": "earn-united",
+      "name": "United purchases (5x flights, 2x other United)",
+      "type": "earning",
+      "multiplier": 5,
+      "reward_unit": "miles",
+      "merchant_patterns": [
+        "united airlines",
+        "united.com"
+      ],
+      "notes": "Estimate uses 5x for every United purchase, so it overstates non-flight spend."
+    },
+    {
+      "id": "earn-gas",
+      "name": "2x at gas stations",
+      "type": "earning",
+      "multiplier": 2,
+      "reward_unit": "miles",
+      "categories": [
+        "TRANSPORTATION_GAS"
+      ]
+    },
+    {
+      "id": "earn-transit",
+      "name": "2x on local transit and commuting",
+      "type": "earning",
+      "multiplier": 2,
+      "reward_unit": "miles",
+      "categories": [
+        "TRANSPORTATION_TAXIS_AND_RIDE_SHARES",
+        "TRANSPORTATION_PUBLIC_TRANSIT",
+        "TRANSPORTATION_TOLLS"
+      ]
+    },
+    {
+      "id": "earn-base",
+      "name": "1x on everything else",
+      "type": "earning",
+      "multiplier": 1,
+      "reward_unit": "miles"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

@@ -1,0 +1,107 @@
+{
+  "card_key": "chase-sapphire-preferred",
+  "name": "Chase Sapphire Preferred",
+  "issuer": "Chase",
+  "match_names": [
+    "sapphire preferred"
+  ],
+  "annual_fee": 95,
+  "source": "https://creditcards.chase.com/rewards-credit-cards/sapphire/preferred",
+  "notes": "Checked against Chase's official card page on 2026-12-18 (full text read). The earlier-reported Apple TV benefit is not on that page, so it was removed.",
+  "benefits": [
+    {
+      "id": "hotel",
+      "name": "Chase Travel hotel credit",
+      "type": "credit",
+      "amount": 100,
+      "reset": "anniversary",
+      "merchant_patterns": [
+        "chase travel"
+      ],
+      "notes": "Up to $100 in statement credits each account anniversary year for hotel stays purchased through Chase Travel. Applied automatically."
+    },
+    {
+      "id": "doordash",
+      "name": "DoorDash promo",
+      "type": "credit",
+      "amount": 10,
+      "reset": "monthly",
+      "merchant_patterns": [
+        "doordash"
+      ],
+      "requires_enrollment": true,
+      "notes": "$10 a month on non-restaurant DoorDash orders (one per calendar month, forfeited if unused). Needs the complimentary DashPass activated by 2029-12-31."
+    },
+    {
+      "id": "dashpass",
+      "name": "Complimentary DashPass (12 months)",
+      "type": "perk",
+      "amount": 120,
+      "reset": "once",
+      "requires_enrollment": true,
+      "notes": "Activate by 2029-12-31."
+    },
+    {
+      "id": "global-entry",
+      "name": "Global Entry / TSA PreCheck / NEXUS credit",
+      "type": "perk",
+      "amount": 120,
+      "reset": "once",
+      "notes": "One statement credit of up to $120 every 4 years."
+    },
+    {
+      "id": "earn-chase-travel",
+      "name": "5x on Chase Travel purchases",
+      "type": "earning",
+      "multiplier": 5,
+      "reward_unit": "points",
+      "merchant_patterns": [
+        "chase travel"
+      ]
+    },
+    {
+      "id": "earn-dining",
+      "name": "3x on dining",
+      "type": "earning",
+      "multiplier": 3,
+      "reward_unit": "points",
+      "categories": [
+        "FOOD_AND_DRINK_RESTAURANT",
+        "FOOD_AND_DRINK_FAST_FOOD",
+        "FOOD_AND_DRINK_COFFEE"
+      ]
+    },
+    {
+      "id": "earn-gas",
+      "name": "3x on gas and EV charging",
+      "type": "earning",
+      "multiplier": 3,
+      "reward_unit": "points",
+      "categories": [
+        "TRANSPORTATION_GAS"
+      ],
+      "notes": "Also 3x on vacation rentals, select streaming and online groceries, which are not tracked."
+    },
+    {
+      "id": "earn-travel",
+      "name": "2x on other travel",
+      "type": "earning",
+      "multiplier": 2,
+      "reward_unit": "points",
+      "categories": [
+        "TRAVEL_FLIGHTS",
+        "TRAVEL_LODGING",
+        "TRAVEL_RENTAL_CARS",
+        "TRAVEL_OTHER_TRAVEL"
+      ]
+    },
+    {
+      "id": "earn-base",
+      "name": "1x on everything else",
+      "type": "earning",
+      "multiplier": 1,
+      "reward_unit": "points"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

@@ -1,0 +1,171 @@
+{
+  "card_key": "chase-sapphire-reserve",
+  "name": "Chase Sapphire Reserve",
+  "issuer": "Chase",
+  "match_names": [
+    "sapphire reserve"
+  ],
+  "annual_fee": 795,
+  "source": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
+  "notes": "Checked against Chase's official page on 2026-12-18 (read by an automated fetch; the first ~40k characters verbatim, the rest summarized). $195 per authorized user. Not tracked: lounge access, IHG Platinum Elite, and the benefits that unlock at $75,000 of calendar-year spend. Whoop was not on the page, so it was removed.",
+  "benefits": [
+    {
+      "id": "travel",
+      "name": "Travel credit",
+      "type": "credit",
+      "amount": 300,
+      "reset": "anniversary",
+      "categories": [
+        "TRAVEL_FLIGHTS",
+        "TRAVEL_LODGING",
+        "TRAVEL_RENTAL_CARS",
+        "TRAVEL_OTHER_TRAVEL",
+        "TRANSPORTATION_TAXIS_AND_RIDE_SHARES",
+        "TRANSPORTATION_PUBLIC_TRANSIT",
+        "TRANSPORTATION_TOLLS",
+        "TRANSPORTATION_PARKING"
+      ],
+      "notes": "Up to $300 in statement credits per account anniversary year, applied automatically to travel purchases (airlines, hotels, car rentals, cruises, travel agencies). Gift cards and points/miles purchases are excluded."
+    },
+    {
+      "id": "edit-hotel",
+      "name": "The Edit hotel credit",
+      "type": "credit",
+      "amount": 500,
+      "reset": "calendar_year",
+      "merchant_patterns": [
+        "chase travel",
+        "the edit"
+      ],
+      "requires_enrollment": false,
+      "notes": "Up to $250 per prepaid booking with The Edit, up to $500 a year, two-night minimum. Applies to stays booked through Chase Travel from 2026-01-01. There is no fixed half-year split."
+    },
+    {
+      "id": "dining",
+      "name": "Exclusive Tables dining credit",
+      "type": "perk",
+      "amount": 150,
+      "reset": "semiannual",
+      "notes": "$150 Jan-Jun and $150 Jul-Dec at Sapphire Reserve Exclusive Tables restaurants on OpenTable. You must link the card in OpenTable. Mark used by hand.",
+      "requires_enrollment": true
+    },
+    {
+      "id": "stubhub",
+      "name": "StubHub / viagogo credit",
+      "type": "credit",
+      "amount": 150,
+      "reset": "semiannual",
+      "merchant_patterns": [
+        "stubhub",
+        "viagogo"
+      ],
+      "requires_enrollment": true,
+      "notes": "$150 Jan-Jun and $150 Jul-Dec, available through 2027-12-31. Activation required."
+    },
+    {
+      "id": "apple",
+      "name": "Apple TV and Apple Music",
+      "type": "perk",
+      "amount": 324,
+      "reset": "once",
+      "requires_enrollment": true,
+      "notes": "One-time activation by 2027-06-22 for a minimum of a year ($324 a year value). Mark used once activated."
+    },
+    {
+      "id": "doordash",
+      "name": "DoorDash food credit",
+      "type": "credit",
+      "amount": 15,
+      "reset": "monthly",
+      "merchant_patterns": [
+        "doordash"
+      ],
+      "requires_enrollment": true,
+      "notes": "Tracking only the $15 a month promo, which works on any qualifying order including restaurants. Chase also gives two $10 promos a month for grocery and non-restaurant orders; those are left out on purpose because they go unused. Needs the complimentary DashPass activated. Available through 2029-12-31. Unused amounts do not roll over."
+    },
+    {
+      "id": "dashpass",
+      "name": "Complimentary DashPass (12 months)",
+      "type": "perk",
+      "amount": 120,
+      "reset": "once",
+      "requires_enrollment": true,
+      "notes": "Activate by 2029-12-31. Required for the DoorDash promos."
+    },
+    {
+      "id": "lyft",
+      "name": "Lyft credit",
+      "type": "credit",
+      "amount": 10,
+      "reset": "monthly",
+      "merchant_patterns": [
+        "lyft"
+      ],
+      "requires_enrollment": true,
+      "notes": "Up to $10 a month in the Lyft app through 2027-09-30. Add the card as your Lyft payment method."
+    },
+    {
+      "id": "peloton",
+      "name": "Peloton credit",
+      "type": "credit",
+      "amount": 10,
+      "reset": "monthly",
+      "merchant_patterns": [
+        "peloton"
+      ],
+      "requires_enrollment": true,
+      "notes": "$10 a month through 2027-12-31. Activation required."
+    },
+    {
+      "id": "global-entry",
+      "name": "Global Entry / TSA PreCheck / NEXUS credit",
+      "type": "perk",
+      "amount": 120,
+      "reset": "once",
+      "notes": "One statement credit of up to $120 every 4 years for the application fee."
+    },
+    {
+      "id": "earn-dining",
+      "name": "3x on dining",
+      "type": "earning",
+      "multiplier": 3,
+      "reward_unit": "points",
+      "categories": [
+        "FOOD_AND_DRINK_RESTAURANT",
+        "FOOD_AND_DRINK_FAST_FOOD",
+        "FOOD_AND_DRINK_COFFEE"
+      ]
+    },
+    {
+      "id": "earn-chase-travel",
+      "name": "8x on purchases through Chase Travel",
+      "type": "earning",
+      "multiplier": 8,
+      "reward_unit": "points",
+      "merchant_patterns": [
+        "chase travel",
+        "the edit"
+      ],
+      "notes": "Purchases covered by the travel or Edit credit do not earn points."
+    },
+    {
+      "id": "earn-travel",
+      "name": "4x on flights and hotels booked direct",
+      "type": "earning",
+      "multiplier": 4,
+      "reward_unit": "points",
+      "categories": [
+        "TRAVEL_FLIGHTS",
+        "TRAVEL_LODGING"
+      ]
+    },
+    {
+      "id": "earn-base",
+      "name": "1x on everything else",
+      "type": "earning",
+      "multiplier": 1,
+      "reward_unit": "points"
+    }
+  ],
+  "last_verified": "2026-12-18"
+}

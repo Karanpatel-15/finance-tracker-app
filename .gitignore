@@ -1,0 +1,18 @@
+# secrets and local data: never commit
+.env
+.env.*
+!.env.example
+data/*.db
+data/*.db-*
+data/backups/
+
+# issuer card artwork (their copyright; the app works without it)
+public/cards/*
+!public/cards/.gitkeep
+
+# build and tooling
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
