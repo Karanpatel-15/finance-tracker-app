@@ -1,6 +1,6 @@
 import { all } from '@/lib/db';
 import { CATEGORY_LABELS, categoryLabel } from '@/lib/categories';
-import { PageHeader, EmptyState } from '@/components/page-header';
+import { PageHeader, EmptyState, Body } from '@/components/page-header';
 import { TransactionsTable, type TxnRow } from '@/components/transactions-table';
 import { SyncButton } from '@/components/sync-button';
 
@@ -21,9 +21,11 @@ export default async function Transactions({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader title="Transactions" subtitle="Change a category and every budget updates. Your edits survive syncs." actions={<SyncButton />} />
+      <PageHeader title="Transactions" subtitle="Recategorize and budgets update" actions={<SyncButton />} />
+      <Body>
       {data.length === 0 ? <EmptyState title="No transactions yet">Connect an account and refresh. Large histories can take a minute to import.</EmptyState>
         : <TransactionsTable rows={data} categories={categories} accounts={accounts} initialCategory={sp.category && CATEGORY_LABELS[sp.category] ? sp.category : ''} />}
+    </Body>
     </>
   );
 }

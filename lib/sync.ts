@@ -158,6 +158,43 @@ export async function refreshLiabilities(itemId: string): Promise<string | null>
   }
 }
 
+/**
+ * Holdings for Items with investment accounts (401k, brokerage, IRA, HSA). Needs the Investments product on the Item,
+ * which an existing Item only has after the user re-consents in Link. Records why when it can't read them so the UI can say so.
+ */
+export async function refreshInvestments(itemId: string): Promise<string | null> {
+  const has = get<{ n: number }>(`SELECT COUNT(*) n FROM accounts WHERE item_id = ? AND type = 'investment'`, itemId);
+  if (!has || has.n === 0) return null;
+  const setState = (state: string) =>
+    run(`INSERT INTO holdings_status (item_id,state,updated_at) VALUES (?,?,datetime('now')) ON CONFLICT(item_id) DO UPDATE SET state=excluded.state,updated_at=excluded.updated_at`, itemId, state);
+  try {
+    const res = await withRetry(() => plaid().investmentsHoldingsGet({ access_token: accessToken(itemId) }));
+    const sec = new Map(res.data.securities.map((s) => [s.security_id, s]));
+    tx(() => {
+      run(`DELETE FROM holdings WHERE account_id IN (SELECT account_id FROM accounts WHERE item_id = ?)`, itemId);
+      for (const h of res.data.holdings) {
+        const s = sec.get(h.security_id);
+        run(
+          `INSERT INTO holdings (account_id,security_id,name,ticker,security_type,is_cash,quantity,price,value,cost_basis,updated_at)
+           VALUES (?,?,?,?,?,?,?,?,?,?,datetime('now'))
+           ON CONFLICT(account_id,security_id) DO UPDATE SET name=excluded.name,ticker=excluded.ticker,security_type=excluded.security_type,
+             is_cash=excluded.is_cash,quantity=excluded.quantity,price=excluded.price,value=excluded.value,cost_basis=excluded.cost_basis,updated_at=excluded.updated_at`,
+          h.account_id, h.security_id, s?.name ?? null, s?.ticker_symbol ?? null, s?.type ? String(s.type) : null,
+          s?.is_cash_equivalent ? 1 : 0, h.quantity, h.institution_price ?? null, h.institution_value, h.cost_basis ?? null,
+        );
+      }
+      setState('ok');
+    });
+    return null;
+  } catch (e) {
+    const p = plaidErr(e);
+    console.error('investments failed', itemId, p.error_type, p.error_code, p.request_id);
+    if (['ADDITIONAL_CONSENT_REQUIRED', 'INVALID_PRODUCT', 'PRODUCTS_NOT_SUPPORTED'].includes(p.error_code)) { setState('consent'); return null; }
+    if (['PRODUCT_NOT_READY', 'NO_INVESTMENT_ACCOUNTS'].includes(p.error_code)) return null;
+    return p.error_code;
+  }
+}
+
 export async function syncAll(): Promise<SyncResult[]> {
   const items = all<ItemRow>('SELECT * FROM items');
   const out: SyncResult[] = [];
@@ -168,6 +205,8 @@ export async function syncAll(): Promise<SyncResult[]> {
     if (r.ok) {
       const le = await refreshLiabilities(it.item_id);
       if (le) r.note = `Liabilities: ${le}`;
+      const ie = await refreshInvestments(it.item_id);
+      if (ie) r.note = `${r.note ? r.note + '; ' : ''}Investments: ${ie}`;
     }
     out.push(r);
   }

@@ -42,6 +42,25 @@ CREATE TABLE IF NOT EXISTS credit_liabilities (
   minimum_payment_amount REAL, next_payment_due_date TEXT,
   updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS holdings (
+  account_id TEXT NOT NULL,
+  security_id TEXT NOT NULL,
+  name TEXT,
+  ticker TEXT,
+  security_type TEXT,
+  is_cash INTEGER NOT NULL DEFAULT 0,
+  quantity REAL NOT NULL,
+  price REAL,
+  value REAL NOT NULL,
+  cost_basis REAL,
+  updated_at TEXT,
+  PRIMARY KEY (account_id, security_id)
+);
+CREATE TABLE IF NOT EXISTS holdings_status (
+  item_id TEXT PRIMARY KEY,
+  state TEXT NOT NULL,
+  updated_at TEXT
+);
 CREATE TABLE IF NOT EXISTS balance_history (
   account_id TEXT NOT NULL,
   date TEXT NOT NULL,
@@ -61,6 +80,9 @@ CREATE TABLE IF NOT EXISTS tx_overrides (
 CREATE TABLE IF NOT EXISTS card_settings (
   account_id TEXT PRIMARY KEY,
   opened_on TEXT
+);
+CREATE TABLE IF NOT EXISTS recurring_hidden (
+  key TEXT PRIMARY KEY
 );
 CREATE TABLE IF NOT EXISTS budgets (
   category TEXT PRIMARY KEY,

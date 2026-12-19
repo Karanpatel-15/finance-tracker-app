@@ -2,13 +2,17 @@
 
 A local, single-user app for tracking **budgets** and **credit card benefits**. It pulls transactions and card details from your banks through [Plaid](https://plaid.com), keeps everything in a SQLite file on your machine, and never sends data anywhere else.
 
-- **Home**: net worth, spending pace, and benefits about to expire.
+- **Dashboard**: spend this month vs last, net worth, card payments due, benefits about to expire, upcoming recurring charges.
+- **Recurring**: subscriptions and repeating bills detected from your history, with the next date for each.
+- **Spending**: week / month / quarter / year breakdown by category, income vs spend.
 - **Budgets**: monthly spend per category against your limits.
 - **Cards**: per-card credits and perks, with periods (monthly, quarterly, semiannual, annual) you can mark used in one click or link to real transactions (for example a $180 StubHub purchase and its $150 statement credit).
 - **Transactions**: searchable and sortable, with editable categories.
 - **Accounts**: link, refresh and remove banks.
 
 Built with Next.js 16 (App Router), React 19, Tailwind v4 + shadcn/ui, Recharts, TanStack Table, `react-plaid-link`, the Plaid Node SDK (server side only) and `node:sqlite`.
+
+The UI is mobile-first (bottom tab bar, bottom sheets, installable as a home-screen app) and scales up to a sidebar layout on desktop.
 
 > This is a personal tool, not a hosted product. There is no login. Run it on your own machine only.
 
@@ -85,8 +89,18 @@ Everything you enter lives in `data/*.db` (SQLite) and is git-ignored. Plaid acc
 | --- | --- |
 | `npm run setup` | Create `.env` and generate the encryption key |
 | `npm run dev` | Development server with hot reload |
+| `npm run dev:lan` | Same, but reachable from your phone on the same Wi-Fi (no login, so use Sandbox data only, on a network you trust) |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run typecheck` | TypeScript check |
+
+## Visual and UX tests
+
+```bash
+npm run e2e          # builds into .next-e2e, seeds a throwaway fixture database, runs on :3100
+npm run e2e:report   # groups any findings by rule
+```
+
+Playwright opens every page and the main interactions (mark used, link transactions dialog, period strip, collapse a card, spending periods, transaction search, recurring hide) at phone, tablet and desktop sizes. Screenshots land in `screenshots/<size>/`. Each page is also checked against the UI/UX rules: no horizontal scroll, nothing hidden behind the tab bar, accessible names on controls, one `h1`, 4.5:1 text contrast, 44px touch targets on phones, 12px minimum text, and the right navigation for the width. It never touches your dev server or real data.
 
 ## Known limits
 

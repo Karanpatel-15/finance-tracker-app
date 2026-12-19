@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { BenefitRow } from '@/components/benefit-row';
 import { CardPicker, OpenedOnInput } from '@/components/benefit-controls';
-import { EmptyState, PageHeader } from '@/components/page-header';
+import { EmptyState, PageHeader, Body } from '@/components/page-header';
 import { SyncButton } from '@/components/sync-button';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +19,8 @@ export default function Cards() {
   const liab = liabilities();
   return (
     <>
-      <PageHeader title="Cards" subtitle="Benefit definitions live in data/benefits/*.json, one file per card. Verify amounts against your issuer." actions={<SyncButton />} />
+      <PageHeader title="Cards" subtitle="Credits, perks and earning rates" actions={<SyncButton />} />
+      <Body>
       {views.length === 0 && <EmptyState title="No credit cards connected">Add an account on Home and your credit cards appear here with their balances, APR, due date and benefits.</EmptyState>}
       <div className="space-y-5">
         {views.map((v) => {
@@ -39,7 +40,7 @@ export default function Cards() {
               id={a.account_id}
               art={art}
               title={<>{a.name} {a.mask && <span className="font-normal text-muted-foreground">••{a.mask}</span>}</>}
-              subtitle={v.file?.name ?? a.institution_name}
+              subtitle={a.institution_name}
               summary={v.file && v.ytd.available > 0 ? <><span className="font-medium tabular-nums text-foreground">{usd(v.ytd.captured, { cents: false })}</span> of {usd(v.ytd.available, { cents: false })} captured{fee > 0 && <> · {v.ytd.captured >= fee ? 'covers' : 'below'} the {usd(fee, { cents: false })} fee</>}{open > 0 && <> · <span className="text-warn">{open} open</span></>}</> : undefined}
               header={<>
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -69,17 +70,18 @@ export default function Cards() {
                         <Progress value={Math.min(100, (v.ytd.captured / v.ytd.available) * 100)} className="mt-2 h-1.5" />
                       </div>
                     )}
-                    {v.file.notes && <details className="text-xs text-muted-foreground"><summary className="cursor-pointer select-none hover:text-foreground">About these benefits</summary><p className="mt-1.5 max-w-prose leading-relaxed">{v.file.notes}</p></details>}
+                    {v.file.notes && <details className="text-xs text-muted-foreground"><summary className="-my-2 cursor-pointer select-none py-3 hover:text-foreground">About these benefits</summary><p className="mt-1.5 max-w-prose leading-relaxed">{v.file.notes}</p></details>}
                     {v.stale && <div className="flex items-center gap-2 text-xs text-warn"><AlertTriangle className="size-3.5" /> {v.file.last_verified ? `Benefits last verified ${v.file.last_verified}.` : 'Benefits have not been verified.'} Check them against the issuer’s page and set last_verified.</div>}
-                    {sorted.length > 0 && <section><h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Credits & perks</h3><div className="divide-y">{sorted.map((s) => <BenefitRow key={s.id} s={s} cardKey={v.file!.card_key} accountId={a.account_id} />)}</div></section>}
-                    {bonus.length > 0 && <section><h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Welcome bonus</h3><div className="divide-y">{bonus.map((s) => <BenefitRow key={s.id} s={s} cardKey={v.file!.card_key} accountId={a.account_id} />)}</div></section>}
-                    {earning.length > 0 && <section><h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Earning</h3><div className="divide-y">{earning.map((s) => <BenefitRow key={s.id} s={s} cardKey={v.file!.card_key} accountId={a.account_id} />)}</div></section>}
+                    {sorted.length > 0 && <section><h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Credits & perks</h2><div className="divide-y">{sorted.map((s) => <BenefitRow key={s.id} s={s} cardKey={v.file!.card_key} accountId={a.account_id} />)}</div></section>}
+                    {bonus.length > 0 && <section><h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Welcome bonus</h2><div className="divide-y">{bonus.map((s) => <BenefitRow key={s.id} s={s} cardKey={v.file!.card_key} accountId={a.account_id} />)}</div></section>}
+                    {earning.length > 0 && <section><h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Earning</h2><div className="divide-y">{earning.map((s) => <BenefitRow key={s.id} s={s} cardKey={v.file!.card_key} accountId={a.account_id} />)}</div></section>}
                   </>
                 )}
             </CollapsibleCard>
           );
         })}
       </div>
+    </Body>
     </>
   );
 }

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import { MerchantAvatar } from '@/components/merchant-avatar';
 
 export interface TxnRow {
   id: string; date: string; name: string; account: string; accountId: string;
@@ -16,7 +17,7 @@ export interface TxnRow {
 export interface CategoryOption { value: string; label: string }
 
 const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
-const selectCls = 'h-8 rounded-md border bg-background px-2 text-sm';
+const selectCls = 'h-10 rounded-full border bg-card px-3 text-sm md:h-8 md:rounded-md';
 
 export function TransactionsTable({ rows, categories, accounts, initialCategory = '' }: { rows: TxnRow[]; categories: CategoryOption[]; accounts: { id: string; name: string }[]; initialCategory?: string }) {
   const router = useRouter();
@@ -40,7 +41,7 @@ export function TransactionsTable({ rows, categories, accounts, initialCategory 
     { id: 'date', accessorKey: 'date', header: 'Date', cell: (c) => <span className="text-muted-foreground tabular-nums">{c.getValue<string>()}</span> },
     { id: 'name', accessorKey: 'name', header: 'Description', cell: (c) => (
       <div className="min-w-0">
-        <div className="truncate font-medium">{c.getValue<string>()}{c.row.original.pending && <Badge variant="outline" className="ml-2 text-[10px]">pending</Badge>}</div>
+        <div className="truncate font-medium">{c.getValue<string>()}{c.row.original.pending && <Badge variant="outline" className="ml-2 text-xs">pending</Badge>}</div>
         <div className="truncate text-xs text-muted-foreground">{c.row.original.account}</div>
       </div>
     ) },
@@ -68,7 +69,7 @@ export function TransactionsTable({ rows, categories, accounts, initialCategory 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <Input placeholder="Search description, account or category" className="h-8 w-full sm:w-72" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input placeholder="Search description, account or category" className="h-10 w-full rounded-full bg-card px-4 sm:w-72" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className={selectCls} value={account} onChange={(e) => setAccount(e.target.value)} aria-label="Account filter">
           <option value="">All accounts</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
         </select>
@@ -76,7 +77,7 @@ export function TransactionsTable({ rows, categories, accounts, initialCategory 
           <option value="">All categories</option>{categories.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
         </select>
       </div>
-      <div className="rounded-xl border bg-card">
+      <div className="hidden rounded-3xl bg-card shadow-sm md:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (
@@ -102,6 +103,31 @@ export function TransactionsTable({ rows, categories, accounts, initialCategory 
             {table.getRowModel().rows.length === 0 && <TableRow><TableCell colSpan={4} className="py-10 text-center text-muted-foreground">No transactions match.</TableCell></TableRow>}
           </TableBody>
         </Table>
+      </div>
+      <div className="overflow-hidden rounded-3xl bg-card shadow-sm md:hidden">
+        {table.getRowModel().rows.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">No transactions match.</p>}
+        {table.getRowModel().rows.map((r, i, arr) => {
+          const t = r.original;
+          const head = i === 0 || arr[i - 1].original.date !== t.date;
+          return (
+            <div key={r.id}>
+              {head && <div className="bg-muted/60 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{new Date(t.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</div>}
+              <div className="flex items-center gap-3 border-b px-4 py-3 last:border-0">
+                <MerchantAvatar name={t.name} />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-medium">{t.name}{t.pending && <span className="ml-2 text-xs font-normal text-muted-foreground">pending</span>}</div>
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <select className={cn('-my-2.5 max-w-40 truncate rounded-md bg-transparent py-3 pr-1 text-xs', t.overridden && 'font-medium text-primary')} value={t.category} onChange={(e) => setCat(t.id, e.target.value)} aria-label={`Category for ${t.name}`}>
+                      {categories.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                    <span className="truncate">· {t.account}</span>
+                  </div>
+                </div>
+                <span className={cn('font-medium tabular-nums', t.amount < 0 && 'text-good')}>{t.amount < 0 ? '+' : ''}{usd(Math.abs(t.amount))}</span>
+              </div>
+            </div>
+          );
+        })}
       </div>
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>{table.getFilteredRowModel().rows.length} transactions</span>

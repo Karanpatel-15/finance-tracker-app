@@ -146,10 +146,10 @@ export function BenefitDialog({ accountId, cardKey, benefitId, used, face, manua
 function Row({ i, checked, onToggle }: { i: Item; checked: boolean; onToggle: () => void }) {
   return (
     <li>
-      <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted/50">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted/50">
         <input type="checkbox" className="size-4 accent-[var(--primary)]" checked={checked} onChange={onToggle} />
         <span className="w-20 shrink-0 text-xs text-muted-foreground tabular-nums">{i.date}</span>
-        <span className="min-w-0 flex-1 truncate">{i.name}{i.suggested && !checked && <span className="ml-2 text-[10px] text-primary">suggested</span>}</span>
+        <span className="min-w-0 flex-1 truncate">{i.name}{i.suggested && !checked && <span className="ml-2 text-xs text-primary">suggested</span>}</span>
         <span className={cn('shrink-0 tabular-nums', i.amount < 0 && 'text-good')}>{i.amount < 0 ? '+' : ''}{usd(i.amount)}{i.kind !== 'purchase' && <span className="ml-1 text-xs text-muted-foreground">{i.kind}</span>}</span>
       </label>
     </li>

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { BudgetBars, PaceChart } from '@/components/charts';
 import { PaceBar } from '@/components/pace-bar';
 import { BudgetLimitInput } from '@/components/budget-limit-input';
-import { EmptyState, PageHeader } from '@/components/page-header';
+import { EmptyState, PageHeader, Body } from '@/components/page-header';
 import { SyncButton } from '@/components/sync-button';
 import { cn } from '@/lib/utils';
 
@@ -30,13 +30,14 @@ export default async function Budgets({ searchParams }: { searchParams: Promise<
         subtitle={<>Transfers, loan payments and income are not counted as spending.</>}
         actions={<>
           <div className="flex items-center gap-1">
-            <Button asChild variant="outline" size="icon" className="size-8"><Link href={`/budgets?m=${shiftMonth(month, -1)}`} aria-label="Previous month"><ChevronLeft className="size-4" /></Link></Button>
-            <span className="min-w-36 text-center text-sm font-medium">{monthLabel(month)}</span>
+            <Button asChild variant="outline" size="icon" className="size-8 max-md:size-11"><Link href={`/budgets?m=${shiftMonth(month, -1)}`} aria-label="Previous month"><ChevronLeft className="size-4" /></Link></Button>
+            <span className="min-w-36 text-center text-sm font-medium text-white">{monthLabel(month)}</span>
             <Button asChild variant="outline" size="icon" className="size-8" aria-disabled={isCurrent}><Link href={`/budgets?m=${shiftMonth(month, 1)}`} aria-label="Next month" className={cn(isCurrent && 'pointer-events-none opacity-40')}><ChevronRight className="size-4" /></Link></Button>
           </div>
           <SyncButton />
         </>}
       />
+      <Body>
 
       {sum.lines.length === 0 ? (
         <EmptyState title="No spending this month yet">Connect an account on Home, then refresh.</EmptyState>
@@ -60,7 +61,7 @@ export default async function Budgets({ searchParams }: { searchParams: Promise<
             <CardContent className="divide-y">
               {sum.lines.map((l) => (
                 <div key={l.category} className="grid items-center gap-x-4 gap-y-1.5 py-3 sm:grid-cols-[1fr_minmax(120px,200px)_120px_auto]">
-                  <Link href={`/transactions?category=${l.category}`} className="font-medium hover:underline">{l.label}</Link>
+                  <Link href={`/transactions?category=${l.category}`} className="-my-2.5 inline-block py-2.5 font-medium hover:underline">{l.label}</Link>
                   <div>{l.limit != null ? <PaceBar spent={l.spent} limit={l.limit} progress={isCurrent ? sum.progress : 1} pace={l.pace} /> : <div className="h-2" />}</div>
                   <div className={cn('text-sm tabular-nums sm:text-right', TONE[l.pace])}>{usd(l.spent, { cents: false })}{l.limit != null && <span className="text-muted-foreground"> / {usd(l.limit, { cents: false })}</span>}</div>
                   <BudgetLimitInput key={`${month}-${l.category}-${l.limit}`} category={l.category} limit={l.limit} />
@@ -70,6 +71,7 @@ export default async function Budgets({ searchParams }: { searchParams: Promise<
           </Card>
         </div>
       )}
+    </Body>
     </>
   );
 }

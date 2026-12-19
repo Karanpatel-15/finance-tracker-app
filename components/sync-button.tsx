@@ -28,7 +28,7 @@ export function SyncButton({ stale = false }: { stale?: boolean }) {
       <Button variant="outline" size="sm" disabled={busy} onClick={sync}>
         <RefreshCw className={busy ? 'size-4 animate-spin' : 'size-4'} />{busy ? 'Syncing' : 'Refresh'}
       </Button>
-      {msg && <span className="text-xs text-muted-foreground">{msg}</span>}
+      {msg && <span className="text-xs text-white/80">{msg}</span>}
     </span>
   );
 }

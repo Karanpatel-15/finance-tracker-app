@@ -12,7 +12,7 @@ export function PaceChart({ data }: { data: { day: number; spent: number | null;
       <LineChart data={data} margin={{ left: 0, right: 8, top: 8, bottom: 0 }}>
         <CartesianGrid stroke="var(--border)" vertical={false} />
         <XAxis dataKey="day" {...axis} interval={4} />
-        <YAxis {...axis} tickFormatter={usd0} width={56} />
+        <YAxis {...axis} tickFormatter={usd0} width={56} domain={[0, 'auto']} />
         <Tooltip {...tip} formatter={(v, n) => [usd0(Number(v)), n === 'spent' ? 'Spent' : 'Budget pace']} labelFormatter={(d) => `Day ${d}`} />
         {hasBudget && <Line dataKey="budget" stroke="var(--muted-foreground)" strokeDasharray="4 4" dot={false} strokeWidth={1.5} />}
         <Line dataKey="spent" stroke="var(--chart-1)" strokeWidth={2.5} dot={false} connectNulls={false} />

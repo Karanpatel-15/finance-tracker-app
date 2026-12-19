@@ -1,7 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* The app is light only. shadcn ships dark: styles, so point that variant at a class we never set; otherwise a Mac in dark mode half-applies them. */
+@custom-variant dark (&:is(.dark *));
+
 
 @theme inline {
   --color-background: var(--background);
@@ -37,66 +39,46 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Light only, indigo header, white rounded cards, soft grey canvas. */
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.985 0.003 106);
-  --foreground: oklch(0.22 0.01 106);
+  --radius: 1rem;
+  --background: oklch(0.972 0.002 106);
+  --foreground: oklch(0.2 0.015 277);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.01 106);
+  --card-foreground: oklch(0.2 0.01 20);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.01 106);
-  --primary: oklch(0.45 0.08 170);
-  --primary-foreground: oklch(0.98 0.005 170);
-  --secondary: oklch(0.96 0.005 106);
-  --secondary-foreground: oklch(0.3 0.01 106);
-  --muted: oklch(0.96 0.005 106);
-  --muted-foreground: oklch(0.52 0.01 106);
-  --accent: oklch(0.95 0.015 170);
-  --accent-foreground: oklch(0.3 0.05 170);
-  --destructive: oklch(0.55 0.2 27);
-  --border: oklch(0.92 0.005 106);
-  --input: oklch(0.92 0.005 106);
-  --ring: oklch(0.6 0.08 170);
-  --good: oklch(0.55 0.13 160);
-  --warn: oklch(0.7 0.15 75);
-  --bad: oklch(0.58 0.2 27);
-  --chart-1: oklch(0.55 0.11 170);
-  --chart-2: oklch(0.65 0.12 75);
-  --chart-3: oklch(0.55 0.12 250);
-  --chart-4: oklch(0.6 0.16 330);
-  --chart-5: oklch(0.6 0.1 30);
+  --popover-foreground: oklch(0.2 0.01 20);
+  --primary: oklch(0.5 0.2 277);
+  --primary-foreground: oklch(0.99 0.005 277);
+  --secondary: oklch(0.955 0.004 106);
+  --secondary-foreground: oklch(0.28 0.01 20);
+  --muted: oklch(0.955 0.004 106);
+  --muted-foreground: oklch(0.5 0.01 20);
+  --accent: oklch(0.955 0.025 277);
+  --accent-foreground: oklch(0.36 0.15 277);
+  --destructive: oklch(0.56 0.21 27);
+  --border: oklch(0.915 0.004 106);
+  --input: oklch(0.9 0.004 106);
+  --ring: oklch(0.5 0.2 277);
+  --good: oklch(0.45 0.13 155);
+  --warn: oklch(0.52 0.13 55);
+  --bad: oklch(0.56 0.21 27);
+  --chart-1: oklch(0.6 0.19 38);
+  --chart-2: oklch(0.58 0.2 262);
+  --chart-3: oklch(0.55 0.15 275);
+  --chart-4: oklch(0.7 0.14 85);
+  --chart-5: oklch(0.55 0.19 355);
+  --header-from: #25297c;
+  --header-to: #5a45cf;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.17 0.005 106);
-    --foreground: oklch(0.95 0.005 106);
-    --card: oklch(0.21 0.006 106);
-    --card-foreground: oklch(0.95 0.005 106);
-    --popover: oklch(0.21 0.006 106);
-    --popover-foreground: oklch(0.95 0.005 106);
-    --primary: oklch(0.72 0.1 170);
-    --primary-foreground: oklch(0.18 0.02 170);
-    --secondary: oklch(0.26 0.006 106);
-    --secondary-foreground: oklch(0.95 0.005 106);
-    --muted: oklch(0.26 0.006 106);
-    --muted-foreground: oklch(0.7 0.01 106);
-    --accent: oklch(0.28 0.02 170);
-    --accent-foreground: oklch(0.92 0.03 170);
-    --destructive: oklch(0.65 0.19 27);
-    --border: oklch(0.3 0.006 106);
-    --input: oklch(0.3 0.006 106);
-    --ring: oklch(0.6 0.08 170);
-    --good: oklch(0.72 0.14 160);
-    --warn: oklch(0.8 0.14 80);
-    --bad: oklch(0.7 0.17 27);
-    --chart-1: oklch(0.72 0.11 170);
-    --chart-2: oklch(0.78 0.12 80);
-    --chart-3: oklch(0.7 0.12 250);
-    --chart-4: oklch(0.72 0.14 330);
-    --chart-5: oklch(0.72 0.1 30);
-  }
-}
+.rm-header { background: linear-gradient(135deg, var(--header-from) 0%, var(--header-to) 100%); }
+/* Buttons placed in the header band: translucent glass with white text instead of a white pill. */
+.rm-header [data-slot=button] { background: rgb(0 0 0 / 0.22); color: #fff; border-color: rgb(255 255 255 / 0.4); }
+.rm-header [data-slot=button]:hover { background: rgb(0 0 0 / 0.32); }
+.rm-header [data-slot=button]:disabled { opacity: 0.7; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 @layer base {
   * { @apply border-border outline-ring/50; }

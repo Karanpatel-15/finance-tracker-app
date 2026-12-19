@@ -313,7 +313,8 @@ export function cardViews(): CardView[] {
       (a.card_key === null ? files.find((f) => f.match_names.some((n) => hay.includes(n.toLowerCase()))) : undefined);
     const statuses = file ? benefitStatuses(file, a.account_id, a.opened_on) : [];
     return {
-      account: a, opened_on: a.opened_on, file, statuses,
+      // Plaid often names cards "CREDIT CARD" or the cardholder; the benefits file has the real product name.
+      account: file ? { ...a, name: file.name } : a, opened_on: a.opened_on, file, statuses,
       ytd: file ? yearToDate(file, a.account_id, a.opened_on) : { captured: 0, available: 0 },
       stale: !!file && (!file.last_verified || daysBetween(file.last_verified, today()) > 365),
       files,

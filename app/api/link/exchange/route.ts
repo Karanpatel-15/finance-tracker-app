@@ -3,7 +3,7 @@ import { CountryCode } from 'plaid/legacy';
 import { all, get, run, tx } from '@/lib/db';
 import { encrypt } from '@/lib/crypto';
 import { plaid, plaidErr } from '@/lib/plaid';
-import { refreshAccounts, refreshLiabilities, syncTransactions } from '@/lib/sync';
+import { refreshAccounts, refreshInvestments, refreshLiabilities, syncTransactions } from '@/lib/sync';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +17,7 @@ export async function POST(req: Request) {
     if (body.item_id) {
       run(`UPDATE items SET status='ok' WHERE item_id = ?`, body.item_id);
       const r = await syncTransactions(body.item_id);
+      await refreshInvestments(body.item_id);
       return NextResponse.json({ ok: r.ok, note: r.note });
     }
     if (!body.public_token) return NextResponse.json({ error: 'missing public_token' }, { status: 400 });
@@ -56,6 +57,7 @@ export async function POST(req: Request) {
     await refreshAccounts(itemId);
     const sync = await syncTransactions(itemId); // sync once at link time
     const liabErr = await refreshLiabilities(itemId);
+    await refreshInvestments(itemId);
     const accounts = get<{ n: number }>('SELECT COUNT(*) n FROM accounts WHERE item_id = ?', itemId)?.n ?? 0;
     return NextResponse.json({ ok: true, institution: instName, accounts, note: sync.note ?? (liabErr ? `Liabilities: ${liabErr}` : undefined) });
   } catch (e) {

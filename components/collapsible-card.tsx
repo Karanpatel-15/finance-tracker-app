@@ -13,16 +13,16 @@ export function CollapsibleCard({ id, art, title, subtitle, summary, header, chi
   useEffect(() => { const v = localStorage.getItem(key); if (v != null) setOpen(v === '1'); }, [key]);
   const toggle = () => setOpen((o) => { localStorage.setItem(key, o ? '0' : '1'); return !o; });
   return (
-    <section className="rounded-xl border bg-card text-card-foreground shadow-sm">
+    <section className="overflow-hidden rounded-3xl bg-card text-card-foreground shadow-sm">
       <div className="flex items-center gap-4 p-4 sm:p-5">
         {art && (
           // Every card, whatever its source artwork, gets the same credit-card ratio frame.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={art} alt="" width={96} height={60} className="aspect-[1.586] w-24 shrink-0 rounded-lg object-cover ring-1 ring-white/10 sm:w-28" />
         )}
-        <button type="button" onClick={toggle} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+        <button type="button" onClick={toggle} aria-expanded={open} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left">
           <div className="min-w-0 flex-1">
-            <div className="truncate text-lg font-semibold leading-tight">{title}</div>
+            <div className="line-clamp-2 text-lg font-semibold leading-tight">{title}</div>
             {subtitle && <div className="truncate text-sm text-muted-foreground">{subtitle}</div>}
             {summary && <div className="mt-1 text-sm text-muted-foreground">{summary}</div>}
           </div>

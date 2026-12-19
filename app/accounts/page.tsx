@@ -8,7 +8,7 @@ import { ConnectButton } from '@/components/connect-button';
 import { SyncButton } from '@/components/sync-button';
 import { DisconnectButton } from '@/components/account-actions';
 import { NetWorthArea } from '@/components/charts';
-import { EmptyState, PageHeader } from '@/components/page-header';
+import { EmptyState, PageHeader, Body } from '@/components/page-header';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +22,8 @@ export default function Accounts() {
   const series = netWorthSeries();
   return (
     <>
-      <PageHeader title="Accounts" subtitle="Connections and balances" actions={<><SyncButton /><ConnectButton /></>} />
+      <PageHeader title="Accounts" subtitle="Connections and balances" actions={<><SyncButton /><ConnectButton variant="outline" /></>} />
+      <Body>
       {items.length === 0 ? <EmptyState title="No connections yet">Use “Add account”. In Sandbox sign in with <code>user_good</code> / <code>pass_good</code>.</EmptyState> : (
         <div className="space-y-4">
           <Card>
@@ -57,6 +58,7 @@ export default function Accounts() {
           ))}
         </div>
       )}
+    </Body>
     </>
   );
 }

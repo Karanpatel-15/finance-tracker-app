@@ -9,7 +9,7 @@ const post = (url: string, body: unknown) =>
   fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
 /** Plaid Link. itemId switches to update mode (reconnect). All Plaid API calls happen in route handlers. */
-export function ConnectButton({ itemId, label = 'Add account', variant = 'default' }: { itemId?: string; label?: string; variant?: 'default' | 'outline' }) {
+export function ConnectButton({ itemId, label = 'Add account', variant = 'default', addInvestments = false }: { itemId?: string; label?: string; variant?: 'default' | 'outline'; addInvestments?: boolean }) {
   const [token, setToken] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -18,7 +18,7 @@ export function ConnectButton({ itemId, label = 'Add account', variant = 'defaul
   // Pre-initialize: fetch a link_token on mount, open only on click.
   useEffect(() => {
     let live = true;
-    post('/api/link/token', { item_id: itemId }).then(async (r) => {
+    post('/api/link/token', { item_id: itemId, add_investments: addInvestments }).then(async (r) => {
       const j = await r.json();
       if (!live) return;
       if (j.link_token) {
@@ -27,7 +27,7 @@ export function ConnectButton({ itemId, label = 'Add account', variant = 'defaul
       } else setMsg(j.error ?? 'Could not start Plaid Link');
     });
     return () => { live = false; };
-  }, [itemId]);
+  }, [itemId, addInvestments]);
 
   const onSuccess = useCallback(async (public_token: string | null, metadata: PlaidLinkOnSuccessMetadata) => {
     if (!itemId && !public_token) return;

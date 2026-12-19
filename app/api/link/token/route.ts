@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
   try {
-    const { item_id } = (await req.json().catch(() => ({}))) as { item_id?: string };
+    const { item_id, add_investments } = (await req.json().catch(() => ({}))) as { item_id?: string; add_investments?: boolean };
     const base: LinkTokenCreateRequest = {
       client_name: 'Finance Tracker',
       language: 'en',
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
       ...(process.env.PLAID_REDIRECT_URI ? { redirect_uri: process.env.PLAID_REDIRECT_URI } : {}),
     };
     const request: LinkTokenCreateRequest = item_id
-      ? { ...base, access_token: accessToken(item_id) } // update mode: no products
+      ? { ...base, access_token: accessToken(item_id), ...(add_investments ? { additional_consented_products: [Products.Investments] } : {}) } // update mode: no products, optionally add consent
       : {
           ...base,
           products: [Products.Transactions],

@@ -20,15 +20,15 @@ export function PeriodStrip({ accountId, cardKey, benefitId, cells, face }: { ac
               aria-label={`${c.label}${c.when === 'current' ? ' (current)' : ''}: ${text || 'not used yet'}. Edit`}
               title={`${c.start} to ${c.end}`}
               className={cn(
-                'rounded-md border text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring',
+                'min-h-11 rounded-md border text-left transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring',
                 roomy ? 'px-2.5 py-1.5' : 'px-1 py-1 text-center',
                 c.state === 'full' && 'border-transparent bg-good/20',
                 c.state === 'partial' && 'border-transparent bg-warn/20',
                 c.state === 'empty' && (c.when === 'future' ? 'border-dashed border-border/60' : 'border-border/70 bg-muted/40'),
                 c.when === 'current' && 'ring-1 ring-foreground/50',
               )}>
-              <div className={cn('text-[11px] leading-tight', c.state === 'empty' ? 'text-muted-foreground' : 'text-foreground/80')}>{c.label}</div>
-              {roomy && <div className={cn('mt-0.5 h-4 text-xs leading-4 tabular-nums', c.state === 'full' ? 'text-good' : c.state === 'partial' ? 'text-warn' : 'text-muted-foreground/70')}>{text}</div>}
+              <div className={cn('text-xs leading-tight', c.state === 'empty' ? 'text-muted-foreground' : 'text-foreground/80')}>{c.label}</div>
+              {roomy && <div className={cn('mt-0.5 h-4 text-xs leading-4 tabular-nums', c.state === 'full' ? 'text-good' : c.state === 'partial' ? 'text-warn' : 'text-muted-foreground')}>{text}</div>}
             </button>
           );
         })}
