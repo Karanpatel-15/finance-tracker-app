@@ -56,6 +56,32 @@ CREATE TABLE IF NOT EXISTS holdings (
   updated_at TEXT,
   PRIMARY KEY (account_id, security_id)
 );
+CREATE TABLE IF NOT EXISTS inv_transactions (
+  investment_transaction_id TEXT PRIMARY KEY,
+  account_id TEXT NOT NULL,
+  security_id TEXT,
+  date TEXT NOT NULL,
+  name TEXT,
+  ticker TEXT,
+  security_name TEXT,
+  type TEXT,
+  subtype TEXT,
+  quantity REAL,
+  price REAL,
+  amount REAL NOT NULL,
+  fees REAL
+);
+CREATE INDEX IF NOT EXISTS idx_inv_tx_date ON inv_transactions (date DESC);
+CREATE INDEX IF NOT EXISTS idx_inv_tx_account ON inv_transactions (account_id, date DESC);
+CREATE TABLE IF NOT EXISTS holdings_history (
+  date TEXT NOT NULL,
+  account_id TEXT NOT NULL,
+  security_id TEXT NOT NULL,
+  quantity REAL NOT NULL,
+  price REAL,
+  value REAL NOT NULL,
+  PRIMARY KEY (date, account_id, security_id)
+);
 CREATE TABLE IF NOT EXISTS holdings_status (
   item_id TEXT PRIMARY KEY,
   state TEXT NOT NULL,

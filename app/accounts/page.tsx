@@ -34,9 +34,10 @@ export default function Accounts() {
             </CardHeader>
             <CardContent>{series.length > 1 ? <NetWorthArea points={series} /> : <p className="text-sm text-muted-foreground">Plaid only returns today’s balances, so history starts from your first sync.</p>}</CardContent>
           </Card>
+          <div className="space-y-4 lg:block lg:columns-2 lg:gap-4 lg:space-y-0">
           {items.map((it) => (
-            <Card key={it.item_id}>
-              <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
+            <Card key={it.item_id} className="lg:mb-4 lg:break-inside-avoid">
+              <CardHeader className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <CardTitle className="flex items-center gap-2">{it.institution_name ?? 'Institution'}{it.status === 'login_required' && <Badge variant="outline" className="border-warn text-warn"><AlertTriangle className="mr-1 size-3" />Reconnect needed</Badge>}</CardTitle>
                   <CardDescription>{it.last_synced_at ? `Last synced ${it.last_synced_at} UTC` : 'Not synced yet'}</CardDescription>
@@ -56,6 +57,7 @@ export default function Accounts() {
               </CardContent>
             </Card>
           ))}
+          </div>
         </div>
       )}
     </Body>

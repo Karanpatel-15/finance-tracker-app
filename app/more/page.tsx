@@ -5,6 +5,7 @@ import { plaidEnv } from '@/lib/plaid';
 import { Body, PageHeader, SectionLabel } from '@/components/page-header';
 import { ConnectButton } from '@/components/connect-button';
 import { SyncButton } from '@/components/sync-button';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,8 +21,8 @@ export default function More() {
   const env = plaidEnv();
   return (
     <>
-      <PageHeader title="More" />
-      <Body>
+      <PageHeader title="More" narrow />
+      <Body narrow>
         <section className="overflow-hidden rounded-3xl bg-card shadow-sm">
           {LINKS.map(({ href, label, hint, icon: Icon }) => (
             <Link key={href} href={href} className="flex items-center gap-4 border-b px-4 py-4 transition-colors last:border-0 active:bg-muted">
@@ -31,6 +32,8 @@ export default function More() {
             </Link>
           ))}
         </section>
+        <SectionLabel>Appearance</SectionLabel>
+        <section className="rounded-3xl bg-card p-5 shadow-sm"><ThemeToggle /></section>
         <SectionLabel>Data</SectionLabel>
         <section className="space-y-3 rounded-3xl bg-card p-5 shadow-sm">
           <div className="flex flex-wrap items-center gap-2"><ConnectButton variant="outline" /><span className="text-foreground [&_span]:!text-muted-foreground"><SyncButton /></span></div>

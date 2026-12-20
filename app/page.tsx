@@ -7,7 +7,7 @@ import { liabilities } from '@/lib/liabilities';
 import { currentTotals, netWorthSeries } from '@/lib/networth';
 import { detectRecurring } from '@/lib/recurring';
 import { totalsIn } from '@/lib/spending';
-import { daysBetween, iso, monthKey, today, usd } from '@/lib/format';
+import { daysBetween, iso, monthKey, shortDate, today, usd } from '@/lib/format';
 import { PaceBar } from '@/components/pace-bar';
 import { PaceChart, NetWorthArea } from '@/components/charts';
 import { BenefitRow } from '@/components/benefit-row';
@@ -37,6 +37,7 @@ export default function Home() {
   const sum = monthSummary(month);
   const series = dailyCumulative(month);
   const views = cardViews();
+  const cardNames = new Map(views.map((v) => [v.account.account_id, `${v.account.name}${v.account.mask ? ` ••${v.account.mask}` : ''}`]));
   const expiring = expiringBenefits(views, 60).slice(0, 4);
   const liab = liabilities();
   const totals = currentTotals();
@@ -50,8 +51,8 @@ export default function Home() {
   const reconnect = items.filter((i) => i.status === 'login_required');
   const last = items.map((i) => i.last_synced_at).filter(Boolean).sort().at(-1);
   const stale = !last || Date.now() - new Date(last.replace(' ', 'T') + 'Z').getTime() > 6 * 3600 * 1000;
-  const recent = all<{ date: string; name: string; amount: number; account: string }>(
-    `SELECT t.date, COALESCE(t.merchant_name,t.name) name, t.amount, a.name account FROM transactions t JOIN accounts a ON a.account_id=t.account_id ORDER BY t.date DESC LIMIT 5`,
+  const recent = all<{ date: string; name: string; amount: number; account: string; account_id: string }>(
+    `SELECT t.date, COALESCE(t.merchant_name,t.name) name, t.amount, a.name account, a.account_id FROM transactions t JOIN accounts a ON a.account_id=t.account_id ORDER BY t.date DESC LIMIT 5`,
   );
   const toReview = all<{ n: number }>(
     `SELECT COUNT(*) n FROM transactions t LEFT JOIN tx_overrides o ON o.transaction_id = t.transaction_id
@@ -109,7 +110,7 @@ export default function Home() {
                   const d = daysBetween(t, l!.next_payment_due_date!);
                   return (
                     <li key={v.account.account_id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                      <div className="min-w-0"><div className="truncate font-medium">{v.account.name}</div><div className="text-xs text-muted-foreground">{d < 0 ? `${-d} days overdue` : d === 0 ? 'Due today' : `Due in ${d} days`} · {l!.next_payment_due_date}</div></div>
+                      <div className="min-w-0"><div className="truncate font-medium">{v.account.name}</div><div className="text-xs text-muted-foreground">{d < 0 ? `${-d} days overdue` : d === 0 ? 'Due today' : `Due in ${d} days`} · {shortDate(l!.next_payment_due_date!)}</div></div>
                       <div className="text-right tabular-nums">{usd(l!.minimum_payment_amount)}<div className="text-xs text-muted-foreground">minimum</div></div>
                     </li>
                   );
@@ -119,27 +120,14 @@ export default function Home() {
           </section>
         </div>
 
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
+          <div className="space-y-4">
         <SectionLabel action={<Link href="/cards" className="inline-flex min-h-11 items-center font-medium text-primary">All cards</Link>}>Use it before you lose it</SectionLabel>
         <section className="rounded-3xl bg-card px-5 py-1 shadow-sm">
           {expiring.length === 0
             ? <p className="py-5 text-sm text-muted-foreground">{views.some((v) => v.file) ? 'Nothing expiring in the next 60 days.' : 'No benefits files matched your cards yet.'}</p>
-            : <div className="divide-y">{expiring.map(({ card, cardKey, s }) => <BenefitRow key={`${cardKey}-${s.id}`} s={s} cardKey={cardKey} accountId={card.account_id} compact cardName={card.name} />)}</div>}
+            : <div className="divide-y">{expiring.map(({ card, cardKey, s }, i) => <BenefitRow key={`${cardKey}-${s.id}`} s={s} cardKey={cardKey} accountId={card.account_id} compact cardName={card.name} emphasis={i === 0} />)}</div>}
         </section>
-
-        {recurring.length > 0 && (
-          <>
-            <SectionLabel action={<Link href="/recurring" className="inline-flex min-h-11 items-center font-medium text-primary">See all</Link>}>Coming up</SectionLabel>
-            <section className="overflow-hidden rounded-3xl bg-card shadow-sm">
-              {recurring.map((r) => (
-                <div key={r.key} className="flex items-center gap-4 border-b px-4 py-3 last:border-0">
-                  <MerchantAvatar name={r.name} />
-                  <div className="min-w-0 flex-1"><div className="truncate font-medium">{r.name}</div><div className="text-xs text-muted-foreground">{r.daysUntil <= 0 ? 'Today' : r.daysUntil === 1 ? 'Tomorrow' : `In ${r.daysUntil} days`} · {r.freq}</div></div>
-                  <div className="font-medium tabular-nums">{usd(r.amount)}</div>
-                </div>
-              ))}
-            </section>
-          </>
-        )}
 
         {attention.length > 0 && (
           <>
@@ -155,16 +143,35 @@ export default function Home() {
           </>
         )}
 
+          </div>
+          <div className="space-y-4">
+        {recurring.length > 0 && (
+          <>
+            <SectionLabel action={<Link href="/recurring" className="inline-flex min-h-11 items-center font-medium text-primary">See all</Link>}>Coming up</SectionLabel>
+            <section className="overflow-hidden rounded-3xl bg-card shadow-sm">
+              {recurring.map((r) => (
+                <div key={r.key} className="flex items-center gap-4 border-b px-4 py-3 last:border-0">
+                  <MerchantAvatar name={r.name} />
+                  <div className="min-w-0 flex-1"><div className="truncate font-medium">{r.name}</div><div className="text-xs text-muted-foreground">{r.daysUntil <= 0 ? 'Today' : r.daysUntil === 1 ? 'Tomorrow' : `In ${r.daysUntil} days`} · {r.freq}</div></div>
+                  <div className="font-medium tabular-nums">{usd(r.amount)}</div>
+                </div>
+              ))}
+            </section>
+          </>
+        )}
+
         <SectionLabel action={<Link href="/transactions" className="inline-flex min-h-11 min-w-11 items-center justify-end font-medium text-primary">All</Link>}>Recent</SectionLabel>
         <section className="overflow-hidden rounded-3xl bg-card shadow-sm">
           {recent.map((r, i) => (
             <div key={i} className="flex items-center gap-4 border-b px-4 py-3 last:border-0">
               <MerchantAvatar name={r.name} />
-              <div className="min-w-0 flex-1"><div className="truncate font-medium">{r.name}</div><div className="truncate text-xs text-muted-foreground">{r.date} · {r.account}</div></div>
+              <div className="min-w-0 flex-1"><div className="truncate font-medium">{r.name}</div><div className="truncate text-xs text-muted-foreground">{shortDate(r.date)} · {cardNames.get(r.account_id) ?? r.account}</div></div>
               <span className={`font-medium tabular-nums ${r.amount < 0 ? 'text-good' : ''}`}>{r.amount < 0 ? '+' : ''}{usd(Math.abs(r.amount))}</span>
             </div>
           ))}
         </section>
+          </div>
+        </div>
       </Body>
     </>
   );

@@ -1,4 +1,4 @@
-import type { RemovedTransaction, Transaction } from 'plaid/legacy';
+import type { InvestmentTransaction, RemovedTransaction, Security, Transaction } from 'plaid/legacy';
 import { all, get, run, tx } from './db';
 import { decrypt } from './crypto';
 import { plaid, plaidErr, withRetry } from './plaid';
@@ -183,6 +183,14 @@ export async function refreshInvestments(itemId: string): Promise<string | null>
           s?.is_cash_equivalent ? 1 : 0, h.quantity, h.institution_price ?? null, h.institution_value, h.cost_basis ?? null,
         );
       }
+      // One snapshot per holding per day, so per-security value history builds up from here.
+      for (const h of res.data.holdings) {
+        run(
+          `INSERT INTO holdings_history (date,account_id,security_id,quantity,price,value) VALUES (date('now','localtime'),?,?,?,?,?)
+           ON CONFLICT(date,account_id,security_id) DO UPDATE SET quantity=excluded.quantity,price=excluded.price,value=excluded.value`,
+          h.account_id, h.security_id, h.quantity, h.institution_price ?? null, h.institution_value,
+        );
+      }
       setState('ok');
     });
     return null;
@@ -191,6 +199,49 @@ export async function refreshInvestments(itemId: string): Promise<string | null>
     console.error('investments failed', itemId, p.error_type, p.error_code, p.request_id);
     if (['ADDITIONAL_CONSENT_REQUIRED', 'INVALID_PRODUCT', 'PRODUCTS_NOT_SUPPORTED'].includes(p.error_code)) { setState('consent'); return null; }
     if (['PRODUCT_NOT_READY', 'NO_INVESTMENT_ACCOUNTS'].includes(p.error_code)) return null;
+    return p.error_code;
+  }
+}
+
+/**
+ * Investment transactions (buys, sells, dividends, contributions, fees) for the last two years.
+ * Upserts by id, so it is safe to re-run on every sync. Same consent rules as holdings.
+ */
+export async function refreshInvestmentTransactions(itemId: string): Promise<string | null> {
+  const has = get<{ n: number }>(`SELECT COUNT(*) n FROM accounts WHERE item_id = ? AND type = 'investment'`, itemId);
+  if (!has || has.n === 0) return null;
+  const start = new Date(Date.now() - 730 * 86400000).toISOString().slice(0, 10);
+  const end = new Date().toISOString().slice(0, 10);
+  try {
+    const rows: { t: InvestmentTransaction; sec?: Security }[] = [];
+    let offset = 0, total = 0;
+    do {
+      const token = accessToken(itemId);
+      const res = await withRetry(() => plaid().investmentsTransactionsGet({ access_token: token, start_date: start, end_date: end, options: { count: 500, offset } }));
+      const sec = new Map(res.data.securities.map((s) => [s.security_id, s]));
+      for (const t of res.data.investment_transactions) rows.push({ t, sec: t.security_id ? sec.get(t.security_id) : undefined });
+      total = res.data.total_investment_transactions;
+      offset += res.data.investment_transactions.length;
+      if (res.data.investment_transactions.length === 0) break;
+    } while (offset < total);
+    tx(() => {
+      for (const { t, sec } of rows) {
+        run(
+          `INSERT INTO inv_transactions (investment_transaction_id,account_id,security_id,date,name,ticker,security_name,type,subtype,quantity,price,amount,fees)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+           ON CONFLICT(investment_transaction_id) DO UPDATE SET account_id=excluded.account_id,security_id=excluded.security_id,date=excluded.date,name=excluded.name,
+             ticker=excluded.ticker,security_name=excluded.security_name,type=excluded.type,subtype=excluded.subtype,quantity=excluded.quantity,
+             price=excluded.price,amount=excluded.amount,fees=excluded.fees`,
+          t.investment_transaction_id, t.account_id, t.security_id ?? null, t.date, t.name, sec?.ticker_symbol ?? null, sec?.name ?? null,
+          String(t.type), String(t.subtype), t.quantity ?? null, t.price ?? null, t.amount, t.fees ?? null,
+        );
+      }
+    });
+    return null;
+  } catch (e) {
+    const p = plaidErr(e);
+    console.error('investment transactions failed', itemId, p.error_type, p.error_code, p.request_id);
+    if (['ADDITIONAL_CONSENT_REQUIRED', 'INVALID_PRODUCT', 'PRODUCTS_NOT_SUPPORTED', 'PRODUCT_NOT_READY', 'NO_INVESTMENT_ACCOUNTS'].includes(p.error_code)) return null;
     return p.error_code;
   }
 }
@@ -207,6 +258,8 @@ export async function syncAll(): Promise<SyncResult[]> {
       if (le) r.note = `Liabilities: ${le}`;
       const ie = await refreshInvestments(it.item_id);
       if (ie) r.note = `${r.note ? r.note + '; ' : ''}Investments: ${ie}`;
+      const ite = await refreshInvestmentTransactions(it.item_id);
+      if (ite) r.note = `${r.note ? r.note + '; ' : ''}Investment activity: ${ite}`;
     }
     out.push(r);
   }

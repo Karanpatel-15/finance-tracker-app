@@ -23,6 +23,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['iPhone 14'], defaultBrowserType: 'chromium' } },
     { name: 'tablet', use: { ...devices['iPad (gen 7)'], defaultBrowserType: 'chromium' } },
     { name: 'desktop', use: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } },
+    { name: 'wide', use: { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 } },
     // The app is light only; an OS set to dark mode must not change how it looks.
     { name: 'desktop-dark', use: { viewport: { width: 1280, height: 800 }, colorScheme: 'dark' } },
     { name: 'mobile-dark', use: { ...devices['iPhone 14'], defaultBrowserType: 'chromium', colorScheme: 'dark' } },

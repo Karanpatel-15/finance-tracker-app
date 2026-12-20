@@ -7,8 +7,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { BenefitDialog } from '@/components/benefit-dialog';
 
 /** One primary action ("Mark used"), everything else tucked into a menu that opens the full dialog. */
-export function BenefitActions({ accountId, cardKey, benefitId, periodKey, face, used, manual, name }: {
-  accountId: string; cardKey: string; benefitId: string; periodKey: string; face: number; used: number; manual: boolean; name: string;
+export function BenefitActions({ accountId, cardKey, benefitId, periodKey, face, used, manual, name, emphasis = false }: {
+  accountId: string; cardKey: string; benefitId: string; periodKey: string; face: number; used: number; manual: boolean; name: string; emphasis?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -23,7 +23,7 @@ export function BenefitActions({ accountId, cardKey, benefitId, periodKey, face,
     <div className="flex shrink-0 items-center gap-1">
       {done
         ? <span className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-sm font-medium text-good"><Check className="size-4" aria-hidden />Used</span>
-        : <Button size="sm" className="h-8" disabled={busy} onClick={() => set(face > 0 ? face : 1)}>Mark used</Button>}
+        : <Button size="sm" variant={emphasis ? 'default' : 'outline'} className="h-8" disabled={busy} onClick={() => set(face > 0 ? face : 1)}>Mark used</Button>}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button size="icon" variant="ghost" className="size-8 text-muted-foreground" aria-label={`More options for ${name}`}><MoreHorizontal className="size-4" /></Button>

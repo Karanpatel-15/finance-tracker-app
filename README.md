@@ -89,8 +89,9 @@ Everything you enter lives in `data/*.db` (SQLite) and is git-ignored. Plaid acc
 | --- | --- |
 | `npm run setup` | Create `.env` and generate the encryption key |
 | `npm run dev` | Development server with hot reload |
-| `npm run dev:lan` | Same, but reachable from your phone on the same Wi-Fi (no login, so use Sandbox data only, on a network you trust) |
+| `npm run dev:lan` | Same, but reachable from your phone on the same Wi-Fi, and prints the address to open (no login, so use Sandbox data only, on a network you trust) |
 | `npm run build` / `npm start` | Production build and server |
+| `npm run start:lan` | The production server reachable from your phone; prints the address to open (run `npm run build` first). It shows whatever data `PLAID_ENV` points at with no login, so on Production anyone on your Wi-Fi can see your real accounts |
 | `npm run typecheck` | TypeScript check |
 
 ## Visual and UX tests

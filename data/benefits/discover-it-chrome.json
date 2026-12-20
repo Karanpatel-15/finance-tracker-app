@@ -1,0 +1,46 @@
+{
+  "card_key": "discover-it-chrome",
+  "name": "Discover it Chrome",
+  "issuer": "Discover",
+  "match_names": [
+    "discover it chrome",
+    "it chrome"
+  ],
+  "annual_fee": 0,
+  "source": "https://discover.com/credit-cards/cash-back/chrome.html",
+  "last_verified": "2026-12-20",
+  "notes": "Checked against Discover's official page on 2026-12-20. No annual fee. 2% cash back at gas stations and restaurants on up to $1,000 in combined purchases each calendar quarter, earned automatically with no activation; 1% on everything else and on gas and restaurant spend over the cap. Gas stations and restaurants affiliated with supermarkets, supercenters, wholesale clubs, hotels or stores may not qualify, and Discover decides by merchant category code. Cashback Match: new cardholders get all the cash back they earn in the first 365 days matched dollar for dollar at the end of the first year. The page lists no statement credits. The quarterly $1,000 cap is not modelled here, so the estimates below can overstate the 2% earnings on heavy gas and dining months.",
+  "benefits": [
+    {
+      "id": "earn-gas",
+      "name": "2% on gas stations",
+      "type": "earning",
+      "multiplier": 2,
+      "reward_unit": "cashback",
+      "categories": [
+        "TRANSPORTATION_GAS"
+      ],
+      "notes": "Shares the $1,000 combined quarterly cap with restaurants. EV charging stations count at some stations. Supermarket and warehouse-club gas may not qualify."
+    },
+    {
+      "id": "earn-dining",
+      "name": "2% on restaurants",
+      "type": "earning",
+      "multiplier": 2,
+      "reward_unit": "cashback",
+      "categories": [
+        "FOOD_AND_DRINK_RESTAURANT",
+        "FOOD_AND_DRINK_FAST_FOOD",
+        "FOOD_AND_DRINK_COFFEE"
+      ],
+      "notes": "Shares the $1,000 combined quarterly cap with gas stations. Includes full-service, fast food, cafes and delivery. Restaurants inside hotels or stores may not qualify."
+    },
+    {
+      "id": "earn-base",
+      "name": "1% on everything else",
+      "type": "earning",
+      "multiplier": 1,
+      "reward_unit": "cashback"
+    }
+  ]
+}

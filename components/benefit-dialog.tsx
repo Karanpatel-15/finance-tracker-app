@@ -96,7 +96,7 @@ export function BenefitDialog({ accountId, cardKey, benefitId, used, face, manua
             </div>
 
             <div className="rounded-lg border p-3">
-              <div className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">Or just log an amount</div>
+              <div className="mb-1.5 text-sm font-medium text-muted-foreground">Or just log an amount</div>
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative w-28"><span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
                   <Input type="number" min="0" step="1" inputMode="decimal" className="h-8 pl-6 tabular-nums" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" aria-label="Amount used" /></div>
@@ -109,7 +109,7 @@ export function BenefitDialog({ accountId, cardKey, benefitId, used, face, manua
 
             {chosen.length > 0 && (
               <section>
-                <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Linked to this benefit</h3>
+                <h3 className="mb-1 text-sm font-medium text-muted-foreground">Linked to this benefit</h3>
                 <ul className="divide-y rounded-lg border">
                   {[...chosen].sort((a, b) => a.kind.localeCompare(b.kind) || b.date.localeCompare(a.date)).map((i) => (
                     <Row key={i.id} i={i} checked onToggle={() => toggle(i.id)} />
@@ -120,7 +120,7 @@ export function BenefitDialog({ accountId, cardKey, benefitId, used, face, manua
 
             <section>
               <div className="mb-1 flex items-center justify-between gap-2">
-                <h3 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{chosen.length ? 'Other transactions this period' : 'Transactions this period'}</h3>
+                <h3 className="text-sm font-medium text-muted-foreground">{chosen.length ? 'Other transactions this period' : 'Transactions this period'}</h3>
                 <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="h-7 w-36 text-xs" aria-label="Search transactions" />
               </div>
               {others.length === 0 ? <p className="text-sm text-muted-foreground">Nothing else matches.</p> : (

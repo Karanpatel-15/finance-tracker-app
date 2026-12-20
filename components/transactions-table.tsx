@@ -69,11 +69,11 @@ export function TransactionsTable({ rows, categories, accounts, initialCategory 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <Input placeholder="Search description, account or category" className="h-10 w-full rounded-full bg-card px-4 sm:w-72" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className={selectCls} value={account} onChange={(e) => setAccount(e.target.value)} aria-label="Account filter">
+        <Input placeholder="Search description, account or category" className="h-10 w-full rounded-full border bg-card px-4 shadow-sm" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className={cn(selectCls, 'min-w-0 flex-1 truncate')} value={account} onChange={(e) => setAccount(e.target.value)} aria-label="Account filter">
           <option value="">All accounts</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
         </select>
-        <select className={selectCls} value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category filter">
+        <select className={cn(selectCls, 'min-w-0 flex-1 truncate')} value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category filter">
           <option value="">All categories</option>{categories.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
         </select>
       </div>

@@ -32,6 +32,8 @@ export default function Recurring() {
           <EmptyState title="No recurring charges found yet">Charges that repeat on a steady schedule and price show up here once there are at least three of them. Sync more history, or link another account.</EmptyState>
         ) : (
           <>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
+              <div className="space-y-4">
             <SectionLabel>Coming up</SectionLabel>
             <section className="overflow-hidden rounded-3xl bg-card shadow-sm">
               {upcoming.length === 0 && <p className="p-5 text-sm text-muted-foreground">Nothing due in the next 30 days.</p>}
@@ -44,6 +46,8 @@ export default function Recurring() {
               ))}
             </section>
 
+              </div>
+              <div className="space-y-4">
             <SectionLabel>All recurring, by monthly cost</SectionLabel>
             <section className="overflow-hidden rounded-3xl bg-card shadow-sm">
               {byCost.map((r) => (
@@ -56,6 +60,8 @@ export default function Recurring() {
               ))}
             </section>
             <p className="px-2 text-xs text-muted-foreground">Detected from your transaction history, so a charge needs at least three occurrences (two for yearly) at a steady price. Tap the eye to hide anything that isn’t really recurring.</p>
+              </div>
+            </div>
           </>
         )}
         {hidden.length > 0 && (

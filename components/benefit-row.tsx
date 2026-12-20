@@ -11,7 +11,7 @@ const RESET_LABEL: Record<string, string> = { monthly: 'Monthly', quarterly: 'Qu
 export const urgency = (days: number | null) => (days == null ? '' : days <= 7 ? 'text-bad' : days <= 21 ? 'text-warn' : 'text-muted-foreground');
 export const daysLabel = (d: number | null) => (d == null ? '' : d < 0 ? 'ended' : d === 0 ? 'ends today' : d === 1 ? '1 day left' : `${d} days left`);
 
-export function BenefitRow({ s, cardKey, accountId, compact = false, cardName }: { s: BenefitStatus; cardKey: string; accountId: string; compact?: boolean; cardName?: string }) {
+export function BenefitRow({ s, cardKey, accountId, compact = false, cardName, emphasis = false }: { s: BenefitStatus; cardKey: string; accountId: string; compact?: boolean; cardName?: string; emphasis?: boolean }) {
   if (s.type === 'earning') {
     const cash = s.reward_unit === 'cashback';
     const rate = cash ? `${s.multiplier ?? 1}%` : `${s.multiplier ?? 1}x`;
@@ -54,7 +54,7 @@ export function BenefitRow({ s, cardKey, accountId, compact = false, cardName }:
             {s.manual && <> · logged by hand</>}
           </div>
         </div>
-        <BenefitActions accountId={accountId} cardKey={cardKey} benefitId={s.id} periodKey={s.period_key} face={s.face} used={s.used} manual={s.manual} name={s.name} />
+        <BenefitActions accountId={accountId} cardKey={cardKey} benefitId={s.id} periodKey={s.period_key} face={s.face} used={s.used} manual={s.manual} name={s.name} emphasis={emphasis} />
       </div>
       {s.strip && !compact
         ? <div className="mt-2.5"><PeriodStrip accountId={accountId} cardKey={cardKey} benefitId={s.id} cells={s.strip} face={s.face} /></div>

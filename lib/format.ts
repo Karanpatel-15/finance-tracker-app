@@ -4,6 +4,13 @@ export const usd = (n: number | null | undefined, opts: { cents?: boolean } = {}
 export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const today = () => iso(new Date());
 
+/** "2026-12-18" -> "Dec 18"; the year is added only when it is not the current one. */
+export function shortDate(d: string): string {
+  const [y, m, dd] = d.split('-').map(Number);
+  const opts: Intl.DateTimeFormatOptions = y === new Date().getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' };
+  return new Date(y, m - 1, dd).toLocaleDateString('en-US', opts);
+}
+
 export function daysBetween(a: string, b: string): number {
   const d = (s: string) => { const [y, m, dd] = s.split('-').map(Number); return Date.UTC(y, m - 1, dd); };
   return Math.round((d(b) - d(a)) / 86400000);

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ChevronRight, Calculator, HandCoins, Banknote, Scale } from 'lucide-react';
+import { ChevronRight, Calculator } from 'lucide-react';
 import { PERIODS, history, rangeOf, spendByCategoryIn, totalsIn, type Period } from '@/lib/spending';
 import { monthSummary } from '@/lib/budget';
 import { sliceColor } from '@/lib/palette';
@@ -35,7 +35,7 @@ export default async function Spending({ searchParams }: { searchParams: Promise
         <nav aria-label="Time period" className="mt-4 flex justify-center gap-2">
           {PERIODS.map((x) => (
             <Link key={x} href={`/spending?p=${x}`} aria-current={x === p ? 'true' : undefined}
-              className={cn('rounded-full px-4 py-2 text-sm font-medium capitalize transition-colors', x === p ? 'bg-white text-primary' : 'bg-black/25 text-white hover:bg-black/35')}>{x}</Link>
+              className={cn('rounded-full px-4 py-2 text-sm font-medium capitalize transition-colors', x === p ? 'bg-white text-[#25297c]' : 'bg-black/25 text-white hover:bg-black/35')}>{x}</Link>
           ))}
         </nav>
         <div className="mt-4 flex justify-center gap-2 px-0.5 py-0.5" role="list">
@@ -60,10 +60,12 @@ export default async function Spending({ searchParams }: { searchParams: Promise
       </PageHeader>
 
       <Body>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
+          <div className="space-y-4">
         <section className="overflow-hidden rounded-3xl bg-card shadow-sm">
-          <Row icon={HandCoins} label="Income" value={usd(income, { cents: false })} />
-          <Row icon={Banknote} label="Total spend" value={usd(spend, { cents: false })} />
-          <Row icon={Scale} label="Net income" value={usd(income - spend, { cents: false })} tone={income - spend >= 0 ? 'good' : 'bad'} last />
+          <Row label="Income" value={usd(income, { cents: false })} />
+          <Row label="Total spend" value={usd(spend, { cents: false })} />
+          <Row label="Net income" value={usd(income - spend, { cents: false })} tone={income - spend >= 0 ? 'good' : 'bad'} last />
         </section>
 
         <Link href="/budgets" className="flex items-center gap-4 rounded-3xl bg-card p-4 shadow-sm transition-colors active:bg-muted">
@@ -80,6 +82,8 @@ export default async function Spending({ searchParams }: { searchParams: Promise
           <SpendingDonut slices={slices} total={usd(spend, { cents: false })} caption={`Total spend ${isCurrent ? PLURAL[p] : `in ${selected.label}`}`} />
         </section>
 
+          </div>
+          <div className="space-y-4 lg:pt-3">
         <section className="overflow-hidden rounded-3xl bg-card shadow-sm">
           {slices.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">No spending in this period.</p>}
           {slices.map((c) => {
@@ -95,15 +99,16 @@ export default async function Spending({ searchParams }: { searchParams: Promise
               : <Link key={c.category} href={`/transactions?category=${c.category}`} className="flex items-center gap-4 border-b px-4 py-3 transition-colors last:border-0 active:bg-muted">{row}</Link>;
           })}
         </section>
+          </div>
+        </div>
       </Body>
     </>
   );
 }
 
-function Row({ icon: Icon, label, value, tone, last }: { icon: React.ComponentType<{ className?: string }>; label: string; value: string; tone?: 'good' | 'bad'; last?: boolean }) {
+function Row({ label, value, tone, last }: { label: string; value: string; tone?: 'good' | 'bad'; last?: boolean }) {
   return (
-    <div className={cn('flex items-center gap-4 px-4 py-4', !last && 'border-b')}>
-      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-muted"><Icon className="size-5" /></span>
+    <div className={cn('flex items-center gap-4 px-5 py-4', !last && 'border-b')}>
       <span className="flex-1 text-lg">{label}</span>
       <span className={cn('text-lg font-semibold tabular-nums', tone === 'good' && 'text-good', tone === 'bad' && 'text-bad')}>{value}</span>
     </div>

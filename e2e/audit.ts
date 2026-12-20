@@ -78,7 +78,7 @@ export async function audit(page: Page, info: TestInfo, label: string): Promise<
         const under = document.elementsFromPoint(rr.left + Math.min(rr.width, 40) / 2, rr.top + rr.height / 2).some((e) => e.matches('.rm-header') && !e.contains(el));
         if (under) layers.push([rgba(rootStyle.getPropertyValue('--header-from').trim()), rgba(rootStyle.getPropertyValue('--header-to').trim())]);
       }
-      let acc: number[][] = [[255, 255, 255, 1]];
+      let acc: number[][] = [rgba(getComputedStyle(document.body).backgroundColor).map((v, i) => (i === 3 ? 1 : v))];
       for (const l of layers.reverse()) acc = l.flatMap((top) => acc.map((b) => over(top, b)));
       return acc;
     };
@@ -97,6 +97,25 @@ export async function audit(page: Page, info: TestInfo, label: string): Promise<
       if (worst < need && low++ < 8) add('a11y/contrast', 'warn', `${worst.toFixed(2)}:1 (needs ${need}) ${desc(el)}`);
     }
 
+    // text must not sit on top of other text (a grid squeezed until its labels collide)
+    const shown = (e: Element) => { // what the user can actually see: not under a modal overlay, not inside a closed <details>, not aria-hidden
+      if (e.closest('[aria-hidden=true], details:not([open]) > :not(summary)')) return false;
+      const r = e.getBoundingClientRect(); const top = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + Math.min(r.height / 2, 8))));
+      return r.top >= innerHeight || r.bottom <= 0 ? true : !top || e.contains(top) || top.contains(e);
+    };
+    const leaves = [...document.querySelectorAll('main *, body > div *')].filter((e) => e.children.length === 0 && (e.textContent ?? '').trim().length > 1 && !e.closest('svg') && vis(e) && shown(e));
+    // Compare line boxes, not bounding boxes: an inline span that wraps has a bounding box covering both lines and its neighbours.
+    // Ignore text clipped away by an ancestor with overflow hidden (a truncated name), since nobody sees it.
+    const clippedAway = (e: Element, q: DOMRect) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflow; if (o !== 'visible') { const pr = p.getBoundingClientRect(); if (q.left >= pr.right - 1 || q.right <= pr.left + 1 || q.top >= pr.bottom - 1 || q.bottom <= pr.top + 1) return true; } } return false; };
+    const boxes = leaves.flatMap((e) => [...e.getClientRects()].filter((r) => r.width > 4 && r.height > 4 && !clippedAway(e, r)).map((r) => ({ e, r })));
+    let collisions = 0;
+    for (let i = 0; i < boxes.length && collisions < 4; i++) for (let j = i + 1; j < boxes.length && collisions < 4; j++) {
+      if (boxes[i].e === boxes[j].e) continue;
+      const a = boxes[i].r, b = boxes[j].r;
+      const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (w > 2 && h > 2 && (w * h) / Math.min(a.width * a.height, b.width * b.height) > 0.25) { collisions++; add('layout/text-overlap', 'error', `"${(boxes[i].e.textContent ?? '').trim().slice(0, 24)}" overlaps "${(boxes[j].e.textContent ?? '').trim().slice(0, 24)}"`); }
+    }
+
     // inputs: placeholder text must be readable against the field's own background
     for (const el of document.querySelectorAll('input[placeholder],textarea[placeholder]')) {
       if (!vis(el)) continue;
@@ -104,9 +123,16 @@ export async function audit(page: Page, info: TestInfo, label: string): Promise<
       const worst = Math.min(...bgOf(el).map((b) => ratio(over(ph, b), b)));
       if (worst < 4.5) add('a11y/placeholder-contrast', 'error', `${worst.toFixed(2)}:1 placeholder in ${desc(el)}`);
     }
-    // the app is light only: the page canvas must be light even when the OS is in dark mode
+    // theme: with no saved choice the app follows the system setting, and the canvas matches the class
+    const sysDark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = document.documentElement.classList.contains('dark');
+    if (isDark !== sysDark) add('theme/follows-system', 'error', `system is ${sysDark ? 'dark' : 'light'} but the page is ${isDark ? 'dark' : 'light'}`);
     const canvas = rgba(getComputedStyle(document.body).backgroundColor);
-    if (lum(canvas) < 0.6) add('theme/light-only', 'error', 'page background is dark; the OS colour scheme is leaking into the app');
+    if ((lum(canvas) < 0.2) !== isDark) add('theme/canvas', 'error', `page background does not match the ${isDark ? 'dark' : 'light'} theme`);
+    // pulling past the top edge shows the html background: it must be the header colour, not the page colour
+    const htmlBg = rgba(getComputedStyle(document.documentElement).backgroundColor);
+    const hdr = rgba(rootStyle.getPropertyValue('--header-from').trim());
+    if (htmlBg.slice(0, 3).join() !== hdr.slice(0, 3).join()) add('layout/overscroll-colour', 'error', 'html background is not the header colour, so pulling past the top shows a different colour');
 
     // nothing hidden behind the fixed tab bar once scrolled to the end
     const nav = document.querySelector('nav[aria-label=Main]');

@@ -4,7 +4,7 @@ import { AlertTriangle } from 'lucide-react';
 import { CollapsibleCard } from '@/components/collapsible-card';
 import { cardViews } from '@/lib/benefits';
 import { liabilities } from '@/lib/liabilities';
-import { usd } from '@/lib/format';
+import { shortDate, usd } from '@/lib/format';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { BenefitRow } from '@/components/benefit-row';
@@ -22,7 +22,7 @@ export default function Cards() {
       <PageHeader title="Cards" subtitle="Credits, perks and earning rates" actions={<SyncButton />} />
       <Body>
       {views.length === 0 && <EmptyState title="No credit cards connected">Add an account on Home and your credit cards appear here with their balances, APR, due date and benefits.</EmptyState>}
-      <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start [&>*]:min-w-0">
         {views.map((v) => {
           const a = v.account;
           const l = liab[a.account_id];
@@ -43,11 +43,11 @@ export default function Cards() {
               subtitle={a.institution_name}
               summary={v.file && v.ytd.available > 0 ? <><span className="font-medium tabular-nums text-foreground">{usd(v.ytd.captured, { cents: false })}</span> of {usd(v.ytd.available, { cents: false })} captured{fee > 0 && <> · {v.ytd.captured >= fee ? 'covers' : 'below'} the {usd(fee, { cents: false })} fee</>}{open > 0 && <> · <span className="text-warn">{open} open</span></>}</> : undefined}
               header={<>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <dl className="grid flex-1 grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                <div className="flex flex-col gap-4">
+                  <dl className="grid w-full min-w-0 grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4 lg:grid-cols-2">
                     <div><dt className="text-xs text-muted-foreground">Balance</dt><dd className="tabular-nums">{usd(a.balance_current)}{util != null && <span className="text-muted-foreground"> · {Math.round(util * 100)}% used</span>}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">Purchase APR</dt><dd>{l?.purchase_apr != null ? `${l.purchase_apr}%` : '—'}</dd></div>
-                    <div><dt className="text-xs text-muted-foreground">Next payment</dt><dd>{l?.next_payment_due_date ? `${l.next_payment_due_date} · ${usd(l.minimum_payment_amount)} min` : '—'}</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Next payment</dt><dd>{l?.next_payment_due_date ? `${shortDate(l.next_payment_due_date)} · ${usd(l.minimum_payment_amount)} min` : '—'}</dd></div>
                     <div><dt className="text-xs text-muted-foreground">Annual fee</dt><dd>{v.file ? usd(fee, { cents: false }) : '—'}</dd></div>
                   </dl>
                   <div className="flex flex-wrap items-center gap-3">
@@ -72,9 +72,9 @@ export default function Cards() {
                     )}
                     {v.file.notes && <details className="text-xs text-muted-foreground"><summary className="-my-2 cursor-pointer select-none py-3 hover:text-foreground">About these benefits</summary><p className="mt-1.5 max-w-prose leading-relaxed">{v.file.notes}</p></details>}
                     {v.stale && <div className="flex items-center gap-2 text-xs text-warn"><AlertTriangle className="size-3.5" /> {v.file.last_verified ? `Benefits last verified ${v.file.last_verified}.` : 'Benefits have not been verified.'} Check them against the issuer’s page and set last_verified.</div>}
-                    {sorted.length > 0 && <section><h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Credits & perks</h2><div className="divide-y">{sorted.map((s) => <BenefitRow key={s.id} s={s} cardKey={v.file!.card_key} accountId={a.account_id} />)}</div></section>}
-                    {bonus.length > 0 && <section><h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Welcome bonus</h2><div className="divide-y">{bonus.map((s) => <BenefitRow key={s.id} s={s} cardKey={v.file!.card_key} accountId={a.account_id} />)}</div></section>}
-                    {earning.length > 0 && <section><h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Earning</h2><div className="divide-y">{earning.map((s) => <BenefitRow key={s.id} s={s} cardKey={v.file!.card_key} accountId={a.account_id} />)}</div></section>}
+                    {sorted.length > 0 && <section><h2 className="text-sm font-semibold">Credits & perks</h2><div className="divide-y">{sorted.map((s) => <BenefitRow key={s.id} s={s} cardKey={v.file!.card_key} accountId={a.account_id} />)}</div></section>}
+                    {bonus.length > 0 && <section><h2 className="text-sm font-semibold">Welcome bonus</h2><div className="divide-y">{bonus.map((s) => <BenefitRow key={s.id} s={s} cardKey={v.file!.card_key} accountId={a.account_id} />)}</div></section>}
+                    {earning.length > 0 && <section><h2 className="text-sm font-semibold">Earning</h2><div className="divide-y">{earning.map((s) => <BenefitRow key={s.id} s={s} cardKey={v.file!.card_key} accountId={a.account_id} />)}</div></section>}
                   </>
                 )}
             </CollapsibleCard>

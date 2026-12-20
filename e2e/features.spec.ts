@@ -116,3 +116,21 @@ test('keyboard: focus is visible and reaches content', async ({ page }, info) =>
   }
   expect(rings, 'every focused control shows an outline or ring').not.toContain('MISSING');
 });
+
+test('appearance: choose dark, keep it after reload, go back to system', async ({ page }, info) => {
+  await page.goto('/more', { waitUntil: 'networkidle' });
+  const html = page.locator('html');
+  const sys = info.project.name.endsWith('-dark');
+  await expect(html).toHaveClass(sys ? /dark/ : /^(?!.*dark).*$/);
+  const group = page.getByRole('radiogroup', { name: 'Appearance' });
+  await group.getByRole('radio', { name: 'Dark' }).click();
+  await expect(html).toHaveClass(/dark/);
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(html).toHaveClass(/dark/); // no flash back to light
+  await shot(page, info.project.name, 'more--forced-dark', false);
+  await group.getByRole('radio', { name: 'Light' }).click();
+  await expect(html).not.toHaveClass(/dark/);
+  await shot(page, info.project.name, 'more--forced-light', false);
+  await group.getByRole('radio', { name: 'System' }).click();
+  await expect(html).toHaveClass(sys ? /dark/ : /^(?!.*dark).*$/);
+});

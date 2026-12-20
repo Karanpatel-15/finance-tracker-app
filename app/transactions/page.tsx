@@ -22,7 +22,7 @@ export default async function Transactions({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title="Transactions" subtitle="Recategorize and budgets update" actions={<SyncButton />} />
-      <Body>
+      <Body flat>
       {data.length === 0 ? <EmptyState title="No transactions yet">Connect an account and refresh. Large histories can take a minute to import.</EmptyState>
         : <TransactionsTable rows={data} categories={categories} accounts={accounts} initialCategory={sp.category && CATEGORY_LABELS[sp.category] ? sp.category : ''} />}
     </Body>

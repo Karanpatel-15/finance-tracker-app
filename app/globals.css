@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* The app is light only. shadcn ships dark: styles, so point that variant at a class we never set; otherwise a Mac in dark mode half-applies them. */
+/* Dark mode is the `dark` class on <html>, set before first paint by the script in layout.tsx (saved choice, else the system setting). */
 @custom-variant dark (&:is(.dark *));
 
 
@@ -39,8 +39,9 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Light only, indigo header, white rounded cards, soft grey canvas. */
+/* Indigo header, white rounded cards, soft grey canvas; the .dark block below swaps the same roles. */
 :root {
+  color-scheme: light;
   --radius: 1rem;
   --background: oklch(0.972 0.002 106);
   --foreground: oklch(0.2 0.015 277);
@@ -72,6 +73,39 @@
   --header-to: #5a45cf;
 }
 
+/* Dark: near-black indigo canvas, raised cards a step lighter, a lighter violet primary, and status colours lifted to stay readable. */
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.165 0.015 277);
+  --foreground: oklch(0.95 0.005 277);
+  --card: oklch(0.215 0.018 277);
+  --card-foreground: oklch(0.95 0.005 277);
+  --popover: oklch(0.245 0.02 277);
+  --popover-foreground: oklch(0.95 0.005 277);
+  --primary: oklch(0.72 0.15 277);
+  --primary-foreground: oklch(0.18 0.03 277);
+  --secondary: oklch(0.28 0.02 277);
+  --secondary-foreground: oklch(0.95 0.005 277);
+  --muted: oklch(0.27 0.02 277);
+  --muted-foreground: oklch(0.72 0.02 277);
+  --accent: oklch(0.3 0.04 277);
+  --accent-foreground: oklch(0.9 0.05 277);
+  --destructive: oklch(0.7 0.17 25);
+  --border: oklch(0.32 0.02 277);
+  --input: oklch(0.36 0.02 277);
+  --ring: oklch(0.72 0.15 277);
+  --good: oklch(0.78 0.15 155);
+  --warn: oklch(0.8 0.13 75);
+  --bad: oklch(0.72 0.17 25);
+  --chart-1: oklch(0.72 0.16 45);
+  --chart-2: oklch(0.72 0.14 255);
+  --chart-3: oklch(0.72 0.13 285);
+  --chart-4: oklch(0.82 0.13 90);
+  --chart-5: oklch(0.72 0.17 350);
+  --header-from: #15174a;
+  --header-to: #3b3194;
+}
+
 .rm-header { background: linear-gradient(135deg, var(--header-from) 0%, var(--header-to) 100%); }
 /* Buttons placed in the header band: translucent glass with white text instead of a white pill. */
 .rm-header [data-slot=button] { background: rgb(0 0 0 / 0.22); color: #fff; border-color: rgb(255 255 255 / 0.4); }
@@ -82,5 +116,18 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground antialiased; font-feature-settings: "tnum"; }
+  /* The header band is indigo, so what shows when you pull past the top edge must be indigo too, not the page grey.
+     An explicit html background stops the body colour from filling the whole canvas; the body still paints the page itself. */
+  html { background-color: var(--header-from); overscroll-behavior-y: none; }
+  body { @apply bg-background text-foreground antialiased; min-height: 100dvh; font-feature-settings: "tnum"; }
+}
+
+/* Honour the system "reduce motion" setting: no entrance, exit or transition animation. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
